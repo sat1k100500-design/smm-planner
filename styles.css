@@ -1174,6 +1174,114 @@ button { cursor: pointer; border: none; background: none; }
   border-color: var(--espresso);
 }
 
+/* Client Tabs Notes & Personal Priorities Workspace */
+.client-tabs-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--border-strong);
+  align-self: center;
+  margin: 0 2px;
+}
+.client-notes-tab {
+  background: var(--surface-tint);
+  border-style: dashed;
+}
+.client-notes-tab.active {
+  border-style: solid;
+  border-color: var(--rose);
+  box-shadow: 0 0 0 3px var(--rose-soft);
+  background: var(--surface);
+  color: var(--text);
+}
+.notes-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--rose-soft);
+  color: var(--rose-deep);
+  font-size: 11px;
+  font-weight: 700;
+}
+.notes-top-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+  gap: 16px;
+  align-items: start;
+}
+.notes-quick-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 0.9fr) minmax(0, 0.95fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+.notes-pad-card {
+  display: flex;
+  flex-direction: column;
+}
+.notes-pad-textarea {
+  min-height: 220px;
+  resize: vertical;
+  line-height: 1.6;
+  background: var(--surface);
+}
+.notes-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.note-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.note-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+.note-card-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.note-card-title:hover {
+  color: var(--rose-deep);
+}
+.note-card-body {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-muted);
+  white-space: pre-line;
+  word-break: break-word;
+}
+.note-client-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+.note-pin-btn {
+  opacity: 0.45;
+}
+.note-pin-btn:hover,
+.note-pin-btn.pinned {
+  opacity: 1;
+  background: var(--rose-soft);
+  border-color: var(--rose);
+}
+
 /* Responsive (Tablet & Mobile ~400px, no horizontal scroll) */
 @media (max-width: 1024px) {
   .slides-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1181,13 +1289,19 @@ button { cursor: pointer; border: none; background: none; }
   .visual-layout { grid-template-columns: 1fr; }
   .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .theme-grid, .theme-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .notes-top-grid { grid-template-columns: 1fr; }
+  .notes-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 720px) {
   .hero-collage { grid-template-columns: repeat(3, 1fr); height: 210px; }
   .app-shell { padding: 16px 12px 48px; }
   .brand-title { font-size: 25px; }
-  .grid-2, .grid-3, .form-grid, .label-grid, .theme-grid, .theme-presets { grid-template-columns: 1fr; }
+  .grid-2, .grid-3, .form-grid, .label-grid, .theme-grid, .theme-presets, .notes-cards-grid { grid-template-columns: 1fr; }
+  .notes-quick-add { grid-template-columns: 1fr 1fr; }
+  .notes-quick-add input { grid-column: 1 / -1; }
+  .notes-quick-add button { grid-column: 1 / -1; }
+  .client-tabs-sep { display: none; }
   .stories-days { grid-template-columns: 1fr; }
   .slides-grid { grid-template-columns: 1fr; }
   .nav-pills { width: 100%; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }

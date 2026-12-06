@@ -266,7 +266,39 @@
     analyticsMetricUnitField: 'Единица измерения (необязательно)',
     analyticsMetricKindField: 'Формат числа',
     analyticsMetricKindNumber: 'Целое число',
-    analyticsMetricKindDecimal: 'Дробное (напр. 5.2)'
+    analyticsMetricKindDecimal: 'Дробное (напр. 5.2)',
+
+    /* Заметки и план работы */
+    notesTabBtn: '📝 Заметки и план',
+    notesTitle: 'Заметки и приоритеты',
+    notesSub: 'Личное пространство для планирования работы, приоритетов и идей по всем клиентам',
+    notesAddCardBtn: '+ Новая заметка',
+    notesAddPrioBtn: '+ Приоритет',
+    notesFilterAll: 'Все',
+    notesFilterGeneral: 'Общее',
+    notesPrioTitle: 'Приоритеты и план работы',
+    notesPrioPlaceholder: 'Добавить задачу или приоритет...',
+    notesPrioEmpty: 'Приоритетов пока нет — добавьте первый выше',
+    notesPrioAll: 'Все',
+    notesPrioActive: 'Активные',
+    notesPrioDone: 'Готово',
+    notesPrioModalNew: 'Новый приоритет',
+    notesPrioModalEdit: 'Редактировать приоритет',
+    notesPrioFieldText: 'Что нужно сделать',
+    notesPrioFieldClient: 'Клиент (необязательно)',
+    notesPrioFieldDue: 'Срок (необязательно)',
+    notesPadTitle: 'Быстрый блокнот',
+    notesPadHint: 'сохраняется автоматически',
+    notesPadPlaceholder: 'Набросайте план на день/неделю, важные мысли, фокус, идеи...',
+    notesCardsTitle: 'Карточки заметок',
+    notesCardsEmpty: 'Заметок пока нет — нажмите «+ Новая заметка»',
+    notesCardModalNew: 'Новая заметка',
+    notesCardModalEdit: 'Редактировать заметку',
+    notesCardFieldTitle: 'Заголовок',
+    notesCardFieldTag: 'Метка / категория (необязательно)',
+    notesCardFieldClient: 'Клиент (необязательно)',
+    notesCardFieldBody: 'Текст заметки',
+    notesCardFieldPin: 'Закрепить сверху'
   };
 
   var DEFAULT_THEME = {
@@ -420,10 +452,20 @@
     { id: 'threads', title: 'Threads', keys: ['threadsTitle', 'threadsSub', 'threadsAddBtn', 'threadsEmpty', 'threadsCharsUnit', 'threadsModalNew', 'threadsModalEdit', 'threadsFieldDate', 'threadsFieldStatus', 'threadsFieldText'] },
     { id: 'telegram', title: 'Telegram', keys: ['telegramTitle', 'telegramSub', 'telegramAddBtn', 'telegramEmpty', 'telegramColDate', 'telegramColPost', 'telegramColType', 'telegramColStatus', 'telegramModalNew', 'telegramModalEdit', 'telegramFieldDate', 'telegramFieldType', 'telegramFieldTitle', 'telegramFieldStatus'] },
     { id: 'payments', title: 'Оплаты', keys: ['paymentsTitle', 'paymentsSub', 'paymentsAddBtn', 'paymentsKpiTotal', 'paymentsKpiTotalMeta', 'paymentsKpiPaid', 'paymentsKpiPaidMeta', 'paymentsKpiRemain', 'paymentsKpiRemainMeta', 'paymentsColService', 'paymentsColAmount', 'paymentsColInvoice', 'paymentsColDue', 'paymentsColStatus', 'paymentsEmpty', 'paymentsModalNew', 'paymentsModalEdit', 'paymentsFieldService', 'paymentsFieldAmount', 'paymentsFieldStatus', 'paymentsFieldInvoice', 'paymentsFieldDue'] },
-    { id: 'analytics', title: 'Аналитика', keys: ['analyticsTitle', 'analyticsSub', 'analyticsEditBtn', 'analyticsAddMetricBtn', 'analyticsModalTitle', 'analyticsSubmit', 'analyticsNoPrev', 'analyticsVsPrev', 'analyticsFollowersStart', 'analyticsFollowersEnd', 'analyticsStartPrefix', 'analyticsGrowthPrefix', 'analyticsChartTitle', 'analyticsChartCur', 'analyticsChartPrev', 'analyticsWeeklyField', 'analyticsBestPostTitle', 'analyticsBestPostEmpty', 'analyticsNotesTitle', 'analyticsNotesEmpty', 'analyticsMetricNameField', 'analyticsMetricUnitField', 'analyticsMetricKindField', 'analyticsMetricKindNumber', 'analyticsMetricKindDecimal'] }
+    { id: 'analytics', title: 'Аналитика', keys: ['analyticsTitle', 'analyticsSub', 'analyticsEditBtn', 'analyticsAddMetricBtn', 'analyticsModalTitle', 'analyticsSubmit', 'analyticsNoPrev', 'analyticsVsPrev', 'analyticsFollowersStart', 'analyticsFollowersEnd', 'analyticsStartPrefix', 'analyticsGrowthPrefix', 'analyticsChartTitle', 'analyticsChartCur', 'analyticsChartPrev', 'analyticsWeeklyField', 'analyticsBestPostTitle', 'analyticsBestPostEmpty', 'analyticsNotesTitle', 'analyticsNotesEmpty', 'analyticsMetricNameField', 'analyticsMetricUnitField', 'analyticsMetricKindField', 'analyticsMetricKindNumber', 'analyticsMetricKindDecimal'] },
+    { id: 'notes', title: 'Заметки и приоритеты', keys: ['notesTabBtn', 'notesTitle', 'notesSub', 'notesAddCardBtn', 'notesAddPrioBtn', 'notesFilterAll', 'notesFilterGeneral', 'notesPrioTitle', 'notesPrioPlaceholder', 'notesPrioEmpty', 'notesPrioAll', 'notesPrioActive', 'notesPrioDone', 'notesPrioModalNew', 'notesPrioModalEdit', 'notesPrioFieldText', 'notesPrioFieldClient', 'notesPrioFieldDue', 'notesPadTitle', 'notesPadHint', 'notesPadPlaceholder', 'notesCardsTitle', 'notesCardsEmpty', 'notesCardModalNew', 'notesCardModalEdit', 'notesCardFieldTitle', 'notesCardFieldTag', 'notesCardFieldClient', 'notesCardFieldBody', 'notesCardFieldPin'] }
   ];
 
   function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+  function createEmptyNotes() {
+    return {
+      scratchpad: '',
+      scratchpadColor: '',
+      priorities: [],
+      cards: []
+    };
+  }
 
   function createEmptyMonth() {
     return {
@@ -457,6 +499,7 @@
       theme: keepTheme ? clone(keepTheme) : clone(DEFAULT_THEME),
       labels: keepLabels ? clone(keepLabels) : clone(DEFAULT_LABELS),
       lists: keepLists ? clone(keepLists) : clone(DEFAULT_LISTS),
+      notes: createEmptyNotes(),
       clients: defaultClientsEmpty()
     };
   }
@@ -595,6 +638,7 @@
     LABELS: DEFAULT_LABELS,
     LISTS: DEFAULT_LISTS,
     LABEL_GROUPS: LABEL_GROUPS,
+    createEmptyNotes: createEmptyNotes,
     createEmptyMonth: createEmptyMonth,
     createEmptyState: createEmptyState
   };
@@ -610,6 +654,19 @@
     st.clients[1].months[pmk] = makePrevExampleMonth(pmk, 2);
     st.clients[2].months[mk] = makeExampleMonth(mk, 3);
     st.clients[2].months[pmk] = makePrevExampleMonth(pmk, 3);
+    st.notes = {
+      scratchpad: '[Пример] Фокус недели:\n• Согласовать контент-план и визуал на месяц\n• Проверить оплаты и сроки сдачи материалов',
+      scratchpadColor: '',
+      priorities: [
+        { id: 'np_1', text: '[Пример] Согласовать посты и Reels на неделю', priority: 'high', clientId: 'c1', due: mk + '-08', done: false, color: '' },
+        { id: 'np_2', text: '[Пример] Подготовить идеи и референсы для съёмки', priority: 'med', clientId: 'c2', due: mk + '-12', done: false, color: '' },
+        { id: 'np_3', text: '[Пример] Свести аналитику за прошлый месяц', priority: 'low', clientId: '', due: mk + '-15', done: false, color: '' }
+      ],
+      cards: [
+        { id: 'nc_1', title: '[Пример] План на неделю', tag: 'Фокус', clientId: '', pinned: true, color: '#C87B87', body: 'Пн–Вт: тексты и сценарии Reels\nСр: визуал и обложки\nЧт–Пт: сторис, Telegram и согласования' },
+        { id: 'nc_2', title: '[Пример] Идеи и заметки по Клиенту 1', tag: 'Идеи', clientId: 'c1', pinned: false, color: '#8E9864', body: 'Сюда удобно записывать договорённости, ссылки, пожелания клиента и быстрые мысли.' }
+      ]
+    };
     return st;
   };
 })();

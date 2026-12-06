@@ -121,6 +121,13 @@
     if (!st.clients.some(function (c) { return c.id === st.activeClientId; })) {
       st.activeClientId = st.clients[0].id;
     }
+    if (!st.notes || typeof st.notes !== 'object') {
+      st.notes = def.createEmptyNotes ? def.createEmptyNotes() : { scratchpad: '', scratchpadColor: '', priorities: [], cards: [] };
+    }
+    if (typeof st.notes.scratchpad !== 'string') st.notes.scratchpad = '';
+    if (typeof st.notes.scratchpadColor !== 'string') st.notes.scratchpadColor = '';
+    if (!Array.isArray(st.notes.priorities)) st.notes.priorities = [];
+    if (!Array.isArray(st.notes.cards)) st.notes.cards = [];
     if (!st.activeSection || st.activeSection === 'reels') st.activeSection = st.activeSection === 'reels' ? 'posts' : 'home';
     if (typeof st.year !== 'number') st.year = new Date().getFullYear();
     if (typeof st.month !== 'number') st.month = new Date().getMonth();
@@ -779,29 +786,54 @@
     setBtn.classList.toggle('btn-soft', this.state.activeSection !== 'settings');
   };
 
+  var lastClientSection = 'home';
+
+  SMM.getNotes = function () {
+    if (!this.state.notes || typeof this.state.notes !== 'object') {
+      this.state.notes = window.SMM_DEFAULTS.createEmptyNotes();
+    }
+    return this.state.notes;
+  };
+
   SMM.renderClients = function () {
     var self = this;
     var active = this.getClient();
+    var isNotesActive = this.state.activeSection === 'notes';
+    if (!isNotesActive && this.state.activeSection !== 'settings') {
+      lastClientSection = this.state.activeSection || 'home';
+    }
+    var notes = this.getNotes();
+    var activePrios = (notes.priorities || []).filter(function (p) { return !p.done; }).length;
+
     document.documentElement.style.setProperty('--client-accent', active.accent || '#C87B87');
     document.documentElement.style.setProperty('--client-accent-soft', active.accentSoft || hexToSoftBg(active.accent, 0.22));
-    document.getElementById('activeClientSubtitle').textContent =
-      active.niche ? active.name + ' · ' + active.niche : active.name;
+    document.getElementById('activeClientSubtitle').textContent = isNotesActive
+      ? this.t('notesTitle')
+      : (active.niche ? active.name + ' · ' + active.niche : active.name);
 
     var wrap = document.getElementById('clientTabs');
     wrap.innerHTML = this.state.clients.map(function (c) {
-      var isAct = c.id === active.id;
+      var isAct = !isNotesActive && c.id === active.id;
       return '<button class="client-tab' + (isAct ? ' active' : '') + '" data-client="' + c.id + '">' +
         '<span class="client-dot" style="background:' + esc(c.accent) + '"></span>' +
         '<span>' + esc(c.name) + '</span>' +
         '<span class="client-rename-btn" data-rename="' + c.id + '">✎</span></button>';
     }).join('') +
-      '<button class="client-tab client-add-tab" id="addClientTabBtn">' + esc(this.t('clientAddBtn')) + '</button>';
+      '<button class="client-tab client-add-tab" id="addClientTabBtn">' + esc(this.t('clientAddBtn')) + '</button>' +
+      '<span class="client-tabs-sep" aria-hidden="true"></span>' +
+      '<button class="client-tab client-notes-tab' + (isNotesActive ? ' active' : '') + '" id="openNotesTabBtn">' +
+      this.editable('notesTabBtn') +
+      (activePrios ? '<span class="notes-tab-count">' + activePrios + '</span>' : '') +
+      '</button>';
 
     wrap.querySelectorAll('[data-client]').forEach(function (btn) {
       btn.onclick = function (e) {
         var renId = e.target.getAttribute('data-rename');
         if (renId) { e.stopPropagation(); self.editClientModal(renId); return; }
         self.state.activeClientId = btn.getAttribute('data-client');
+        if (self.state.activeSection === 'notes') {
+          self.state.activeSection = lastClientSection || 'home';
+        }
         self.save();
         self.render();
       };
@@ -811,6 +843,15 @@
       };
     });
     document.getElementById('addClientTabBtn').onclick = function () { self.editClientModal(null); };
+    document.getElementById('openNotesTabBtn').onclick = function (e) {
+      if (e.target.closest('.ed-pen') || e.target.closest('.ed-inline-input')) return;
+      if (self.state.activeSection !== 'notes' && self.state.activeSection !== 'settings') {
+        lastClientSection = self.state.activeSection || 'home';
+      }
+      self.state.activeSection = 'notes';
+      self.save();
+      self.render();
+    };
   };
 
   SMM.editClientModal = function (id) {
