@@ -1208,24 +1208,356 @@ button { cursor: pointer; border: none; background: none; }
 }
 .notes-top-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr);
   gap: 16px;
   align-items: start;
 }
-.notes-quick-add {
-  display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(0, 0.9fr) minmax(0, 0.95fr) auto;
-  gap: 8px;
-  align-items: center;
+.notes-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
+
+/* Daily Planner Navigation & 7-Day Strip */
+.daily-nav-card {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.daily-date-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 16px;
+}
+.daily-date-picker {
+  padding: 4px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-tint);
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.daily-week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.daily-day-chip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: 14px;
+  background: var(--surface-tint);
+  border: 1px solid var(--border);
+  color: var(--text);
+  transition: border-color 0.15s, background 0.15s, transform 0.12s;
+}
+.daily-day-chip:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+.daily-day-chip.is-today {
+  border-color: var(--rose);
+}
+.daily-day-chip.active {
+  background: var(--espresso);
+  border-color: var(--espresso);
+  color: var(--btn-primary-text);
+  box-shadow: var(--shadow-sm);
+}
+.daily-day-wd {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.72;
+}
+.daily-day-num {
+  font-size: 15px;
+  font-weight: 700;
+}
+.daily-day-badge {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--rose-soft);
+  color: var(--rose-deep);
+  font-size: 10.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.daily-day-badge.done {
+  background: var(--olive-soft);
+  color: var(--olive);
+}
+.daily-day-chip.active .daily-day-badge {
+  background: rgba(255, 255, 255, 0.2);
+  color: var(--btn-primary-text);
+}
+.daily-day-dot {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ochre);
+}
+.daily-overdue-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--danger-soft);
+  border: 1px solid rgba(194, 94, 94, 0.28);
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+/* Inline Editable Daily Checklist */
+.daily-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.daily-all-group {
+  margin-bottom: 14px;
+}
+.daily-all-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 2px 6px;
+  border-bottom: 1px solid var(--bg-soft);
+  margin-bottom: 8px;
+}
+.daily-group-link {
+  background: transparent;
+  padding: 0;
+  color: var(--text);
+  font-size: 13.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.daily-group-link:hover {
+  color: var(--rose-deep);
+}
+.daily-item-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  background: var(--surface-tint);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.daily-item-row:focus-within {
+  border-color: var(--rose);
+  box-shadow: 0 0 0 3px var(--rose-soft);
+  background: var(--surface);
+}
+.daily-item-row.overdue {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+.daily-item-row.done {
+  opacity: 0.62;
+}
+.daily-item-row.done .daily-item-text {
+  text-decoration: line-through;
+}
+.daily-item-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-top: 2px;
+}
+.daily-reorder {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.daily-ord-btn {
+  width: 18px;
+  height: 15px;
+  padding: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1;
+  opacity: 0.55;
+}
+.daily-ord-btn:hover:not(:disabled) {
+  background: var(--bg-soft);
+  color: var(--text);
+  opacity: 1;
+}
+.daily-ord-btn:disabled {
+  opacity: 0.18;
+  cursor: default;
+}
+.daily-item-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.daily-item-text {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  resize: none;
+  overflow: hidden;
+  outline: none;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--text);
+}
+.daily-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.daily-pill-select {
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  max-width: 150px;
+}
+.daily-client-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.daily-client-select {
+  border: none;
+  background: transparent;
+  padding: 1px 2px;
+}
+.daily-time-input {
+  width: 116px;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 11.5px;
+  outline: none;
+}
+.daily-time-input:focus {
+  border-color: var(--rose);
+}
+.daily-date-jump {
+  cursor: pointer;
+}
+.daily-item-actions {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.daily-mini-btn {
+  padding: 3px 7px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.daily-mini-btn:hover {
+  background: var(--bg-soft);
+  color: var(--text);
+}
+.daily-mini-btn.danger:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* Multi-Line List Composer */
+.daily-composer {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--surface-tint);
+  border: 1px dashed var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.daily-composer-area {
+  min-height: 98px;
+  resize: vertical;
+  line-height: 1.55;
+  background: var(--surface);
+}
+.daily-composer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.daily-comp-select {
+  width: auto;
+  min-width: 128px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+}
+
 .notes-pad-card {
   display: flex;
   flex-direction: column;
 }
-.notes-pad-textarea {
-  min-height: 220px;
+.notes-day-textarea {
+  min-height: 135px;
   resize: vertical;
-  line-height: 1.6;
+  line-height: 1.58;
+  background: var(--surface);
+}
+.notes-pad-textarea {
+  min-height: 150px;
+  resize: vertical;
+  line-height: 1.58;
   background: var(--surface);
 }
 .notes-cards-grid {
@@ -1298,9 +1630,11 @@ button { cursor: pointer; border: none; background: none; }
   .app-shell { padding: 16px 12px 48px; }
   .brand-title { font-size: 25px; }
   .grid-2, .grid-3, .form-grid, .label-grid, .theme-grid, .theme-presets, .notes-cards-grid { grid-template-columns: 1fr; }
-  .notes-quick-add { grid-template-columns: 1fr 1fr; }
-  .notes-quick-add input { grid-column: 1 / -1; }
-  .notes-quick-add button { grid-column: 1 / -1; }
+  .daily-week-strip { gap: 4px; }
+  .daily-day-chip { padding: 6px 2px; border-radius: 10px; }
+  .daily-day-num { font-size: 13.5px; }
+  .daily-item-actions { margin-left: 0; }
+  .daily-time-input { width: 100%; max-width: 160px; }
   .client-tabs-sep { display: none; }
   .stories-days { grid-template-columns: 1fr; }
   .slides-grid { grid-template-columns: 1fr; }

@@ -270,28 +270,37 @@
 
     /* Заметки и план работы */
     notesTabBtn: '📝 Заметки и план',
-    notesTitle: 'Заметки и приоритеты',
-    notesSub: 'Личное пространство для планирования работы, приоритетов и идей по всем клиентам',
-    notesAddCardBtn: '+ Новая заметка',
-    notesAddPrioBtn: '+ Приоритет',
+    notesTitle: 'Ежедневный план и заметки',
+    notesSub: 'Планируй работу по дням, пиши список задач, сразу выставляй приоритет и клиента',
+    notesAddCardBtn: '+ Новая карточка',
+    notesAddPrioBtn: '+ Пункт в план',
     notesFilterAll: 'Все',
     notesFilterGeneral: 'Общее',
-    notesPrioTitle: 'Приоритеты и план работы',
-    notesPrioPlaceholder: 'Добавить задачу или приоритет...',
-    notesPrioEmpty: 'Приоритетов пока нет — добавьте первый выше',
+    notesPrioTitle: 'План на день',
+    notesPrioPlaceholder: 'Напиши список задач на этот день — каждая новая строка станет отдельным пунктом:\nНапример:\nСнять 2 Reels\nСогласовать посты на неделю\nОтправить счёт клиенту',
+    notesPrioEmpty: 'На этот день список пока пуст — напиши задачи ниже или нажми «+ Пункт»',
     notesPrioAll: 'Все',
     notesPrioActive: 'Активные',
     notesPrioDone: 'Готово',
-    notesPrioModalNew: 'Новый приоритет',
-    notesPrioModalEdit: 'Редактировать приоритет',
+    notesPrioModalNew: 'Новый пункт плана',
+    notesPrioModalEdit: 'Редактировать пункт',
     notesPrioFieldText: 'Что нужно сделать',
     notesPrioFieldClient: 'Клиент (необязательно)',
-    notesPrioFieldDue: 'Срок (необязательно)',
-    notesPadTitle: 'Быстрый блокнот',
+    notesPrioFieldDue: 'Дата',
+    notesDayModeDay: 'По дням',
+    notesDayModeAll: 'Все дни',
+    notesTodayBtn: 'Сегодня',
+    notesOrderManual: 'Мой порядок',
+    notesOrderPriority: 'По приоритету',
+    notesAddListBtn: 'Добавить список в план',
+    notesAddRowBtn: '+ Пустой пункт',
+    notesDailyNoteTitle: 'Заметка на этот день',
+    notesDailyNotePlaceholder: 'Главный фокус дня, мысли, итоги, напоминания...',
+    notesPadTitle: 'Общий блокнот',
     notesPadHint: 'сохраняется автоматически',
-    notesPadPlaceholder: 'Набросайте план на день/неделю, важные мысли, фокус, идеи...',
+    notesPadPlaceholder: 'Постоянные заметки, которые всегда под рукой независимо от дня...',
     notesCardsTitle: 'Карточки заметок',
-    notesCardsEmpty: 'Заметок пока нет — нажмите «+ Новая заметка»',
+    notesCardsEmpty: 'Заметок пока нет — нажмите «+ Новая карточка»',
     notesCardModalNew: 'Новая заметка',
     notesCardModalEdit: 'Редактировать заметку',
     notesCardFieldTitle: 'Заголовок',
@@ -453,7 +462,7 @@
     { id: 'telegram', title: 'Telegram', keys: ['telegramTitle', 'telegramSub', 'telegramAddBtn', 'telegramEmpty', 'telegramColDate', 'telegramColPost', 'telegramColType', 'telegramColStatus', 'telegramModalNew', 'telegramModalEdit', 'telegramFieldDate', 'telegramFieldType', 'telegramFieldTitle', 'telegramFieldStatus'] },
     { id: 'payments', title: 'Оплаты', keys: ['paymentsTitle', 'paymentsSub', 'paymentsAddBtn', 'paymentsKpiTotal', 'paymentsKpiTotalMeta', 'paymentsKpiPaid', 'paymentsKpiPaidMeta', 'paymentsKpiRemain', 'paymentsKpiRemainMeta', 'paymentsColService', 'paymentsColAmount', 'paymentsColInvoice', 'paymentsColDue', 'paymentsColStatus', 'paymentsEmpty', 'paymentsModalNew', 'paymentsModalEdit', 'paymentsFieldService', 'paymentsFieldAmount', 'paymentsFieldStatus', 'paymentsFieldInvoice', 'paymentsFieldDue'] },
     { id: 'analytics', title: 'Аналитика', keys: ['analyticsTitle', 'analyticsSub', 'analyticsEditBtn', 'analyticsAddMetricBtn', 'analyticsModalTitle', 'analyticsSubmit', 'analyticsNoPrev', 'analyticsVsPrev', 'analyticsFollowersStart', 'analyticsFollowersEnd', 'analyticsStartPrefix', 'analyticsGrowthPrefix', 'analyticsChartTitle', 'analyticsChartCur', 'analyticsChartPrev', 'analyticsWeeklyField', 'analyticsBestPostTitle', 'analyticsBestPostEmpty', 'analyticsNotesTitle', 'analyticsNotesEmpty', 'analyticsMetricNameField', 'analyticsMetricUnitField', 'analyticsMetricKindField', 'analyticsMetricKindNumber', 'analyticsMetricKindDecimal'] },
-    { id: 'notes', title: 'Заметки и приоритеты', keys: ['notesTabBtn', 'notesTitle', 'notesSub', 'notesAddCardBtn', 'notesAddPrioBtn', 'notesFilterAll', 'notesFilterGeneral', 'notesPrioTitle', 'notesPrioPlaceholder', 'notesPrioEmpty', 'notesPrioAll', 'notesPrioActive', 'notesPrioDone', 'notesPrioModalNew', 'notesPrioModalEdit', 'notesPrioFieldText', 'notesPrioFieldClient', 'notesPrioFieldDue', 'notesPadTitle', 'notesPadHint', 'notesPadPlaceholder', 'notesCardsTitle', 'notesCardsEmpty', 'notesCardModalNew', 'notesCardModalEdit', 'notesCardFieldTitle', 'notesCardFieldTag', 'notesCardFieldClient', 'notesCardFieldBody', 'notesCardFieldPin'] }
+    { id: 'notes', title: 'Ежедневный план и заметки', keys: ['notesTabBtn', 'notesTitle', 'notesSub', 'notesAddCardBtn', 'notesAddPrioBtn', 'notesFilterAll', 'notesFilterGeneral', 'notesDayModeDay', 'notesDayModeAll', 'notesTodayBtn', 'notesOrderManual', 'notesOrderPriority', 'notesAddListBtn', 'notesAddRowBtn', 'notesPrioTitle', 'notesPrioPlaceholder', 'notesPrioEmpty', 'notesPrioAll', 'notesPrioActive', 'notesPrioDone', 'notesPrioModalNew', 'notesPrioModalEdit', 'notesPrioFieldText', 'notesPrioFieldClient', 'notesPrioFieldDue', 'notesDailyNoteTitle', 'notesDailyNotePlaceholder', 'notesPadTitle', 'notesPadHint', 'notesPadPlaceholder', 'notesCardsTitle', 'notesCardsEmpty', 'notesCardModalNew', 'notesCardModalEdit', 'notesCardFieldTitle', 'notesCardFieldTag', 'notesCardFieldClient', 'notesCardFieldBody', 'notesCardFieldPin'] }
   ];
 
   function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
@@ -462,6 +471,7 @@
     return {
       scratchpad: '',
       scratchpadColor: '',
+      dailyNotes: {},
       priorities: [],
       cards: []
     };
@@ -654,13 +664,27 @@
     st.clients[1].months[pmk] = makePrevExampleMonth(pmk, 2);
     st.clients[2].months[mk] = makeExampleMonth(mk, 3);
     st.clients[2].months[pmk] = makePrevExampleMonth(pmk, 3);
+    var nowD = new Date();
+    var fmtDay = function (d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    };
+    var todayKey = fmtDay(nowD);
+    var tmrwD = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() + 1);
+    var tmrwKey = fmtDay(tmrwD);
+    var demoDailyNotes = {};
+    demoDailyNotes[todayKey] = {
+      text: '[Пример] Главный фокус на сегодня — закрыть срочные согласования до вечера.',
+      color: ''
+    };
     st.notes = {
-      scratchpad: '[Пример] Фокус недели:\n• Согласовать контент-план и визуал на месяц\n• Проверить оплаты и сроки сдачи материалов',
+      scratchpad: '[Пример] Постоянный блокнот:\n• Идеи по развитию и рабочим процессам\n• Важные ссылки и напоминания',
       scratchpadColor: '',
+      dailyNotes: demoDailyNotes,
       priorities: [
-        { id: 'np_1', text: '[Пример] Согласовать посты и Reels на неделю', priority: 'high', clientId: 'c1', due: mk + '-08', done: false, color: '' },
-        { id: 'np_2', text: '[Пример] Подготовить идеи и референсы для съёмки', priority: 'med', clientId: 'c2', due: mk + '-12', done: false, color: '' },
-        { id: 'np_3', text: '[Пример] Свести аналитику за прошлый месяц', priority: 'low', clientId: '', due: mk + '-15', done: false, color: '' }
+        { id: 'np_1', date: todayKey, time: '10:00', text: '[Пример] Согласовать посты и Reels на неделю', priority: 'high', clientId: 'c1', due: todayKey, done: false, color: '' },
+        { id: 'np_2', date: todayKey, time: '13:00', text: '[Пример] Подготовить идеи и референсы для съёмки', priority: 'med', clientId: 'c2', due: todayKey, done: false, color: '' },
+        { id: 'np_3', date: todayKey, time: '', text: '[Пример] Проверить статистику и оплаты', priority: 'low', clientId: '', due: todayKey, done: false, color: '' },
+        { id: 'np_4', date: tmrwKey, time: '11:00', text: '[Пример] Собрать карусель и тексты для публикаций', priority: 'med', clientId: 'c3', due: tmrwKey, done: false, color: '' }
       ],
       cards: [
         { id: 'nc_1', title: '[Пример] План на неделю', tag: 'Фокус', clientId: '', pinned: true, color: '#C87B87', body: 'Пн–Вт: тексты и сценарии Reels\nСр: визуал и обложки\nЧт–Пт: сторис, Telegram и согласования' },

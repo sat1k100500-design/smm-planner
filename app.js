@@ -122,12 +122,25 @@
       st.activeClientId = st.clients[0].id;
     }
     if (!st.notes || typeof st.notes !== 'object') {
-      st.notes = def.createEmptyNotes ? def.createEmptyNotes() : { scratchpad: '', scratchpadColor: '', priorities: [], cards: [] };
+      st.notes = def.createEmptyNotes ? def.createEmptyNotes() : { scratchpad: '', scratchpadColor: '', dailyNotes: {}, priorities: [], cards: [] };
     }
     if (typeof st.notes.scratchpad !== 'string') st.notes.scratchpad = '';
     if (typeof st.notes.scratchpadColor !== 'string') st.notes.scratchpadColor = '';
+    if (!st.notes.dailyNotes || typeof st.notes.dailyNotes !== 'object') st.notes.dailyNotes = {};
     if (!Array.isArray(st.notes.priorities)) st.notes.priorities = [];
     if (!Array.isArray(st.notes.cards)) st.notes.cards = [];
+    var nowD = new Date();
+    var todayLocal = nowD.getFullYear() + '-' + String(nowD.getMonth() + 1).padStart(2, '0') + '-' + String(nowD.getDate()).padStart(2, '0');
+    st.notes.priorities.forEach(function (p) {
+      if (!p.date) p.date = p.due || todayLocal;
+      if (typeof p.time !== 'string') p.time = '';
+    });
+    if (st.labels.notesTitle === 'Заметки и приоритеты') st.labels.notesTitle = def.LABELS.notesTitle;
+    if (st.labels.notesSub === 'Личное пространство для планирования работы, приоритетов и идей по всем клиентам') st.labels.notesSub = def.LABELS.notesSub;
+    if (st.labels.notesPrioTitle === 'Приоритеты и план работы') st.labels.notesPrioTitle = def.LABELS.notesPrioTitle;
+    if (st.labels.notesPrioPlaceholder === 'Добавить задачу или приоритет...') st.labels.notesPrioPlaceholder = def.LABELS.notesPrioPlaceholder;
+    if (st.labels.notesPrioEmpty === 'Приоритетов пока нет — добавьте первый выше') st.labels.notesPrioEmpty = def.LABELS.notesPrioEmpty;
+    if (st.labels.notesPadTitle === 'Быстрый блокнот') st.labels.notesPadTitle = def.LABELS.notesPadTitle;
     if (!st.activeSection || st.activeSection === 'reels') st.activeSection = st.activeSection === 'reels' ? 'posts' : 'home';
     if (typeof st.year !== 'number') st.year = new Date().getFullYear();
     if (typeof st.month !== 'number') st.month = new Date().getMonth();
