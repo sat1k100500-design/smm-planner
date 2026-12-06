@@ -1,7 +1,9 @@
-/* Section 7: Payments & Billing Table */
+/* Section 7: Payments & Billing Table + Monthly Sorting */
 (function () {
-  function openPayForm(item) {
-    var md = SMM.getMonthData();
+  var sortMode = 'date_asc';
+
+  function openPayForm(item, origMk, presetMk) {
+    var baseMk = origMk || presetMk || SMM.monthKey();
     var isNew = !item;
     var pStatuses = SMM.getList('paymentStatuses');
     var defaultSt = pStatuses.find(function (s) { return s.role === 'waiting'; }) || pStatuses[0];
@@ -9,8 +11,8 @@
       id: SMM.uid('pay'),
       service: '',
       amount: 0,
-      invoiceDate: SMM.monthKey() + '-01',
-      dueDate: SMM.monthKey() + '-10',
+      invoiceDate: baseMk + '-01',
+      dueDate: baseMk + '-10',
       status: defaultSt ? defaultSt.id : 'waiting'
     };
 
@@ -41,23 +43,59 @@
       p.status = this.status.value;
       p.invoiceDate = this.invoiceDate.value;
       p.dueDate = this.dueDate.value;
-      if (isNew) md.payments.push(p);
+      var dateKey = p.dueDate ? 'dueDate' : 'invoiceDate';
+      SMM.upsertMonthItem('payments', p, dateKey, isNew ? null : baseMk);
       SMM.save();
       SMM.closeModal();
       SMM.render();
     };
   }
 
+  function renderPayTable(list, mk) {
+    return '<div class="card"><div class="table-wrap"><table class="data-table">' +
+      '<thead><tr><th>' + SMM.editable('paymentsColService') + '</th><th>' + SMM.editable('paymentsColAmount') + '</th>' +
+      '<th>' + SMM.editable('paymentsColInvoice') + '</th><th>' + SMM.editable('paymentsColDue') + '</th>' +
+      '<th>' + SMM.editable('paymentsColStatus') + '</th><th></th></tr></thead><tbody>' +
+      list.map(function (p) {
+        var meta = SMM.getListItem('paymentStatuses', p.status);
+        var isOv = SMM.isPaymentOverdue(p.status);
+        return '<tr class="' + (isOv ? 'row-overdue' : '') + '">' +
+          '<td><strong>' + SMM.esc(p.service) + '</strong></td>' +
+          '<td style="white-space:nowrap;"><strong>' + SMM.esc(SMM.formatMoney(p.amount)) + '</strong></td>' +
+          '<td>' + SMM.formatShortDate(p.invoiceDate) + '</td>' +
+          '<td>' + SMM.formatShortDate(p.dueDate) + '</td>' +
+          '<td><button class="badge" style="background:' + SMM.hexToSoftBg(meta.color, 0.17) + ';color:' + SMM.esc(meta.color) + ';" data-ptoggle="' + p.id + '" data-mk="' + mk + '">' +
+          SMM.esc(meta.label) + '</button></td>' +
+          '<td style="white-space:nowrap;">' +
+          '<button class="btn btn-soft btn-xs" data-pedit="' + p.id + '" data-mk="' + mk + '">' + SMM.esc(SMM.t('btnEditShort')) + '</button> ' +
+          '<button class="btn btn-danger-soft btn-xs" data-pdel="' + p.id + '" data-mk="' + mk + '">×</button>' +
+          '</td></tr>';
+      }).join('') +
+      '</tbody></table></div></div>';
+  }
+
   SMM.sections.payments = function (container) {
+    var curMk = SMM.monthKey();
     var md = SMM.getMonthData();
+    var byMonth = sortMode === 'month_asc' || sortMode === 'month_desc';
+    var isDesc = sortMode === 'date_desc' || sortMode === 'month_desc';
+
     SMM.setQuickAction('<button class="btn btn-primary" id="addPayBtn">' + SMM.editable('paymentsAddBtn') + '</button>');
     document.getElementById('addPayBtn').onclick = function (e) {
       if (e.target.closest('.ed-pen') || e.target.closest('.ed-inline-input')) return;
       openPayForm(null);
     };
 
+    var allMonths = SMM.getAllMonths(sortMode === 'month_desc' ? 'desc' : 'asc');
+    var scopeItems = [];
+    if (byMonth) {
+      allMonths.forEach(function (m) { scopeItems = scopeItems.concat(m.data.payments || []); });
+    } else {
+      scopeItems = md.payments || [];
+    }
+
     var total = 0, paid = 0, remaining = 0;
-    md.payments.forEach(function (p) {
+    scopeItems.forEach(function (p) {
       var amt = Number(p.amount) || 0;
       total += amt;
       if (SMM.isPaymentPaid(p.status)) paid += amt;
@@ -65,15 +103,50 @@
     });
 
     var pStatuses = SMM.getList('paymentStatuses');
+    var bodyHtml = '';
+
+    if (byMonth) {
+      bodyHtml = '<div class="mt-16">' + allMonths.map(function (m) {
+        var list = (m.data.payments || []).slice().sort(function (a, b) {
+          var da = a.dueDate || a.invoiceDate || '';
+          var db = b.dueDate || b.invoiceDate || '';
+          var c = da.localeCompare(db);
+          return isDesc ? -c : c;
+        });
+        var mSum = list.reduce(function (s, p) { return s + (Number(p.amount) || 0); }, 0);
+        return '<div class="month-group">' +
+          '<div class="month-heading">' +
+          '<div class="month-heading-title"><h3>' + SMM.esc(m.label) + '</h3>' +
+          '<span class="month-meta-pill">' + list.length + ' ' + SMM.esc(SMM.t('pcsSuffix')) + ' · ' + SMM.esc(SMM.formatMoney(mSum)) + '</span></div>' +
+          '<div class="row-gap">' +
+          '<button class="btn btn-soft btn-xs" data-padd-mk="' + m.mk + '">+ ' + SMM.esc(SMM.t('btnAdd')) + '</button>' +
+          '<button class="btn btn-soft btn-xs" data-jump-mk="' + m.mk + '">' + SMM.esc(SMM.t('monthOpenBtn')) + '</button>' +
+          '</div></div>' +
+          (list.length ? renderPayTable(list, m.mk) : '<div class="empty-state small">' + SMM.editable('monthEmpty') + '</div>') +
+          '</div>';
+      }).join('') + '</div>';
+    } else {
+      var list = (md.payments || []).slice().sort(function (a, b) {
+        var da = a.dueDate || a.invoiceDate || '';
+        var db = b.dueDate || b.invoiceDate || '';
+        var c = da.localeCompare(db);
+        return isDesc ? -c : c;
+      });
+      bodyHtml = '<div class="mt-16">' +
+        (list.length ? renderPayTable(list, curMk)
+          : '<div class="card"><div class="empty-state">' + SMM.editable('paymentsEmpty') + '</div></div>') +
+        '</div>';
+    }
 
     container.innerHTML =
       '<div class="section-header"><div><h2 class="section-title">' + SMM.editable('paymentsTitle') + '</h2>' +
-      '<p class="section-sub">' + SMM.editable('paymentsSub') + '</p></div></div>' +
+      '<p class="section-sub">' + SMM.editable('paymentsSub') + '</p></div>' +
+      SMM.sortSelectHtml('paySortSelect', sortMode) + '</div>' +
 
       '<div class="grid-3">' +
       '<div class="kpi-card"><div class="kpi-label">' + SMM.editable('paymentsKpiTotal') + '</div>' +
       '<div class="kpi-value">' + SMM.esc(SMM.formatMoney(total)) + '</div>' +
-      '<div class="kpi-meta">' + SMM.editable('paymentsKpiTotalMeta') + ' (' + md.payments.length + ')</div></div>' +
+      '<div class="kpi-meta">' + SMM.editable('paymentsKpiTotalMeta') + ' (' + scopeItems.length + ')</div></div>' +
       '<div class="kpi-card"><div class="kpi-label">' + SMM.editable('paymentsKpiPaid') + '</div>' +
       '<div class="kpi-value" style="color:#546233;">' + SMM.esc(SMM.formatMoney(paid)) + '</div>' +
       '<div class="kpi-meta">' + SMM.editable('paymentsKpiPaidMeta') + '</div></div>' +
@@ -81,53 +154,40 @@
       '<div class="kpi-value" style="color:#A75E6A;">' + SMM.esc(SMM.formatMoney(remaining)) + '</div>' +
       '<div class="kpi-meta">' + SMM.editable('paymentsKpiRemainMeta') + '</div></div>' +
       '</div>' +
+      bodyHtml;
 
-      '<div class="card mt-16">' +
-      (md.payments.length ? '<div class="table-wrap"><table class="data-table">' +
-        '<thead><tr><th>' + SMM.editable('paymentsColService') + '</th><th>' + SMM.editable('paymentsColAmount') + '</th>' +
-        '<th>' + SMM.editable('paymentsColInvoice') + '</th><th>' + SMM.editable('paymentsColDue') + '</th>' +
-        '<th>' + SMM.editable('paymentsColStatus') + '</th><th></th></tr></thead><tbody>' +
-        md.payments.map(function (p) {
-          var meta = SMM.getListItem('paymentStatuses', p.status);
-          var isOv = SMM.isPaymentOverdue(p.status);
-          return '<tr class="' + (isOv ? 'row-overdue' : '') + '">' +
-            '<td><strong>' + SMM.esc(p.service) + '</strong></td>' +
-            '<td style="white-space:nowrap;"><strong>' + SMM.esc(SMM.formatMoney(p.amount)) + '</strong></td>' +
-            '<td>' + SMM.formatShortDate(p.invoiceDate) + '</td>' +
-            '<td>' + SMM.formatShortDate(p.dueDate) + '</td>' +
-            '<td><button class="badge" style="background:' + SMM.hexToSoftBg(meta.color, 0.17) + ';color:' + SMM.esc(meta.color) + ';" data-ptoggle="' + p.id + '">' +
-            SMM.esc(meta.label) + '</button></td>' +
-            '<td style="white-space:nowrap;">' +
-            '<button class="btn btn-soft btn-xs" data-pedit="' + p.id + '">' + SMM.esc(SMM.t('btnEditShort')) + '</button> ' +
-            '<button class="btn btn-danger-soft btn-xs" data-pdel="' + p.id + '">×</button>' +
-            '</td></tr>';
-        }).join('') +
-        '</tbody></table></div>'
-        : '<div class="empty-state">' + SMM.editable('paymentsEmpty') + '</div>') +
-      '</div>';
+    var sortEl = document.getElementById('paySortSelect');
+    if (sortEl) sortEl.onchange = function () { sortMode = this.value; SMM.render(); };
 
+    container.querySelectorAll('[data-jump-mk]').forEach(function (b) {
+      b.onclick = function () { sortMode = 'date_asc'; SMM.jumpToMonthKey(b.getAttribute('data-jump-mk')); };
+    });
+    container.querySelectorAll('[data-padd-mk]').forEach(function (b) {
+      b.onclick = function () { openPayForm(null, null, b.getAttribute('data-padd-mk')); };
+    });
     container.querySelectorAll('[data-ptoggle]').forEach(function (b) {
       b.onclick = function () {
-        var p = md.payments.find(function (x) { return x.id === b.getAttribute('data-ptoggle'); });
-        if (!p || !pStatuses.length) return;
+        var hit = SMM.findMonthItem('payments', b.getAttribute('data-ptoggle'), b.getAttribute('data-mk'));
+        if (!hit || !pStatuses.length) return;
         var ids = pStatuses.map(function (s) { return s.id; });
-        var cur = SMM.getListItem('paymentStatuses', p.status).id;
-        p.status = ids[(ids.indexOf(cur) + 1) % ids.length];
+        var cur = SMM.getListItem('paymentStatuses', hit.item.status).id;
+        hit.item.status = ids[(ids.indexOf(cur) + 1) % ids.length];
         SMM.save();
         SMM.render();
       };
     });
     container.querySelectorAll('[data-pedit]').forEach(function (b) {
       b.onclick = function () {
-        var p = md.payments.find(function (x) { return x.id === b.getAttribute('data-pedit'); });
-        if (p) openPayForm(p);
+        var hit = SMM.findMonthItem('payments', b.getAttribute('data-pedit'), b.getAttribute('data-mk'));
+        if (hit) openPayForm(hit.item, hit.mk);
       };
     });
     container.querySelectorAll('[data-pdel]').forEach(function (b) {
       b.onclick = function () {
         var pid = b.getAttribute('data-pdel');
+        var mk = b.getAttribute('data-mk');
         SMM.confirmAction(SMM.t('confirmDeleteText'), function () {
-          md.payments = md.payments.filter(function (x) { return x.id !== pid; });
+          SMM.deleteMonthItem('payments', pid, mk);
           SMM.save();
           SMM.render();
         });

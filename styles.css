@@ -62,50 +62,31 @@ button { cursor: pointer; border: none; background: none; }
 .hero-collage {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  height: 156px;
+  height: 190px;
   width: 100%;
   overflow: hidden;
   border-bottom: 1px solid var(--border);
+  background: var(--bg-soft);
 }
 
 .collage-tile {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 12px 14px;
   overflow: hidden;
   user-select: none;
+  background: var(--bg-soft);
 }
 
-.collage-tile::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 25% 20%, rgba(255,255,255,0.28), transparent 60%);
-  pointer-events: none;
+.collage-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.35s ease;
 }
 
-.collage-badge {
-  position: relative;
-  z-index: 1;
-  align-self: flex-start;
-  background: rgba(255, 252, 248, 0.88);
-  color: var(--text);
-  font-size: 11px;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  backdrop-filter: blur(4px);
-}
-
-.collage-serif {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 18px;
-  color: rgba(255,255,255,0.92);
-  text-shadow: 0 1px 10px rgba(52,42,36,0.22);
-  z-index: 1;
+.collage-tile:hover .collage-img {
+  transform: scale(1.03);
 }
 
 /* Main Container */
@@ -221,6 +202,26 @@ button { cursor: pointer; border: none; background: none; }
   font-weight: 700;
   font-size: 13.5px;
   text-transform: capitalize;
+}
+
+.month-select,
+.year-select {
+  border: none;
+  background: transparent;
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--text);
+  padding: 4px 6px;
+  border-radius: 10px;
+  cursor: pointer;
+  outline: none;
+  transition: background 0.15s;
+}
+.month-select:hover,
+.year-select:hover,
+.month-select:focus,
+.year-select:focus {
+  background: var(--bg-soft);
 }
 
 /* Section Nav Pill Bar */
@@ -940,6 +941,114 @@ button { cursor: pointer; border: none; background: none; }
 .label-item { display: flex; flex-direction: column; gap: 3px; }
 .label-item-hint { font-size: 11px; color: var(--text-muted); }
 
+/* Sort & Filter Toolbar + Monthly Groups + Parallel Post/Reel Badges */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.sort-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 4px 12px 4px 12px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  box-shadow: var(--shadow-sm);
+}
+
+.sort-select {
+  border: none;
+  background: transparent;
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--text);
+  cursor: pointer;
+  outline: none;
+  padding: 2px 2px;
+}
+
+.type-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-soft);
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+}
+
+.type-pill {
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: all 0.14s ease;
+}
+.type-pill:hover { color: var(--text); }
+.type-pill.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+.badge-post {
+  background: var(--olive-soft);
+  color: #546233;
+}
+.badge-reel {
+  background: var(--rose-soft);
+  color: var(--rose-deep);
+}
+.content-item.is-reel {
+  border-left: 3px solid var(--rose);
+}
+.content-item.is-post {
+  border-left: 3px solid var(--olive);
+}
+
+.month-group {
+  margin-bottom: 24px;
+}
+.month-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.month-heading-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.month-heading h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+.month-meta-pill {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
 /* Responsive (Tablet & Mobile ~400px, no horizontal scroll) */
 @media (max-width: 1024px) {
   .slides-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -949,8 +1058,7 @@ button { cursor: pointer; border: none; background: none; }
 }
 
 @media (max-width: 720px) {
-  .hero-collage { grid-template-columns: repeat(3, 1fr); height: 112px; }
-  .collage-tile:nth-child(n+4) { display: none; }
+  .hero-collage { grid-template-columns: repeat(3, 1fr); height: 210px; }
   .app-shell { padding: 16px 12px 48px; }
   .brand-title { font-size: 25px; }
   .grid-2, .grid-3, .form-grid, .label-grid { grid-template-columns: 1fr; }

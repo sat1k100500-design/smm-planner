@@ -10,25 +10,25 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Editable Aesthetic Header Collage -->
+  <!-- Aesthetic Photo Collage Header -->
   <header class="hero-collage" id="heroCollage">
-    <div class="collage-tile" style="background: linear-gradient(145deg, #E8C7CD 0%, #D4A4AE 55%, #B88690 100%);">
-      <span class="collage-badge" data-collage="collage1"></span>
+    <div class="collage-tile">
+      <img class="collage-img" src="images/header-1.jpg" alt="" style="object-position: center 35%;" />
     </div>
-    <div class="collage-tile" style="background: linear-gradient(155deg, #D9DEC7 0%, #B4BE95 60%, #8E9864 100%);">
-      <span class="collage-serif" data-collage="collage2"></span>
+    <div class="collage-tile">
+      <img class="collage-img" src="images/header-2.jpg" alt="" style="object-position: center 55%;" />
     </div>
-    <div class="collage-tile" style="background: linear-gradient(140deg, #EEDAC5 0%, #D7B48E 60%, #B88D63 100%);">
-      <span class="collage-badge" data-collage="collage3"></span>
+    <div class="collage-tile">
+      <img class="collage-img" src="images/header-3.jpg" alt="" style="object-position: center center;" />
     </div>
-    <div class="collage-tile" style="background: linear-gradient(150deg, #DEC9BE 0%, #B89B8D 60%, #8C6F61 100%);">
-      <span class="collage-serif" data-collage="collage4"></span>
+    <div class="collage-tile">
+      <img class="collage-img" src="images/header-4.jpg" alt="" style="object-position: center 45%;" />
     </div>
-    <div class="collage-tile" style="background: linear-gradient(145deg, #C7A3A8 0%, #9E747B 60%, #755359 100%);">
-      <span class="collage-badge" data-collage="collage5"></span>
+    <div class="collage-tile">
+      <img class="collage-img" src="images/header-5.jpg" alt="" style="object-position: center 38%;" />
     </div>
-    <div class="collage-tile" style="background: linear-gradient(150deg, #EAE3D9 0%, #CFC3B4 60%, #A99A88 100%);">
-      <span class="collage-serif" data-collage="collage6"></span>
+    <div class="collage-tile">
+      <img class="collage-img" src="images/header-6.jpg" alt="" style="object-position: center 48%;" />
     </div>
   </header>
 
@@ -41,9 +41,10 @@
       </div>
       <div class="row-gap">
         <div class="month-switcher">
-          <button class="month-btn" id="prevMonthBtn">←</button>
-          <span class="month-label" id="monthLabel"></span>
-          <button class="month-btn" id="nextMonthBtn">→</button>
+          <button class="month-btn" id="prevMonthBtn" title="Предыдущий месяц">←</button>
+          <select class="month-select" id="monthSelect" aria-label="Месяц"></select>
+          <select class="year-select" id="yearSelect" aria-label="Год"></select>
+          <button class="month-btn" id="nextMonthBtn" title="Следующий месяц">→</button>
         </div>
         <button class="btn btn-soft btn-sm" id="openSettingsBtn"></button>
       </div>

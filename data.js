@@ -15,15 +15,18 @@
     /* Общие и шапка */
     appTitle: '{content} space',
     appSubtitle: 'Планирование контента',
-    collage1: 'Контент',
-    collage2: 'стратегия',
-    collage3: 'идеи и план',
-    collage4: 'визуал',
-    collage5: 'редакция',
-    collage6: 'система',
     weekPrefix: 'Неделя',
     weekShort: 'Нед',
     allWeeks: 'Все недели',
+    allMonths: 'Все месяцы',
+    sortLabel: 'Сортировка:',
+    sortDateAsc: 'По дате (сначала ранние ↑)',
+    sortDateDesc: 'По дате (сначала поздние ↓)',
+    sortMonthAsc: 'По месяцам (Янв → Дек ↑)',
+    sortMonthDesc: 'По месяцам (Дек → Янв ↓)',
+    sortManual: 'Ручной порядок',
+    monthOpenBtn: 'Открыть месяц →',
+    monthEmpty: 'Записей пока нет',
     pcsSuffix: 'шт.',
     btnSettings: '⚙ Настройки',
     btnSave: 'Сохранить',
@@ -48,8 +51,7 @@
     /* Разделы навигации */
     nav_home: 'Главная',
     nav_visual: 'Визуал IG',
-    nav_posts: 'Посты IG',
-    nav_reels: 'Рилсы IG',
+    nav_posts: 'Посты и Reels',
     nav_stories: 'Сторис',
     nav_tasks: 'Задачи',
     nav_threads: 'Threads',
@@ -99,11 +101,16 @@
     visualIdeaFieldCover: 'Обложка (файл, необязательно)',
     visualIdeaSubmit: 'Добавить в идеи',
 
-    /* Посты и карусель */
-    postsTitle: 'Instagram посты',
-    postsSub: 'Нажмите «Кадры» на любом посте, чтобы открыть редактор карусели',
+    /* Посты, Reels и карусель */
+    postsTitle: 'Посты и Reels',
+    postsSub: 'Параллельное планирование постов и Reels · нажмите «Кадры» для редактора карусели',
     postsAddBtn: '+ Новый пост',
-    postsEmptyWeek: 'На этой неделе постов пока нет',
+    postsFilterAll: 'Всё',
+    postsFilterPosts: 'Посты',
+    postsFilterReels: 'Reels',
+    postsTypePost: 'Пост',
+    postsTypeReel: '▶ Reels',
+    postsEmptyWeek: 'На этой неделе публикаций пока нет',
     postsSlidesBtn: 'Кадры',
     postsModalNew: 'Новый пост',
     postsModalEdit: 'Редактировать пост',
@@ -299,12 +306,12 @@
   };
 
   var LABEL_GROUPS = [
-    { id: 'general', title: 'Шапка, кнопки и общие подписи', keys: ['appTitle', 'appSubtitle', 'collage1', 'collage2', 'collage3', 'collage4', 'collage5', 'collage6', 'weekPrefix', 'weekShort', 'allWeeks', 'pcsSuffix', 'btnSettings', 'btnSave', 'btnCancel', 'btnAdd', 'btnEdit', 'btnEditShort', 'btnDelete', 'btnConfirmDelete', 'confirmDeleteTitle', 'confirmDeleteText', 'modalDefaultTitle', 'emptyNoDesc', 'clientAddBtn', 'clientModalTitle', 'clientModalNew', 'clientFieldName', 'clientFieldNiche', 'clientFieldColor', 'clientFieldCurrency'] },
-    { id: 'nav', title: 'Названия разделов', keys: ['nav_home', 'nav_visual', 'nav_posts', 'nav_reels', 'nav_stories', 'nav_tasks', 'nav_threads', 'nav_telegram', 'nav_payments', 'nav_analytics', 'nav_settings'] },
+    { id: 'general', title: 'Шапка, кнопки и общие подписи', keys: ['appTitle', 'appSubtitle', 'weekPrefix', 'weekShort', 'allWeeks', 'allMonths', 'sortLabel', 'sortDateAsc', 'sortDateDesc', 'sortMonthAsc', 'sortMonthDesc', 'sortManual', 'monthOpenBtn', 'monthEmpty', 'pcsSuffix', 'btnSettings', 'btnSave', 'btnCancel', 'btnAdd', 'btnEdit', 'btnEditShort', 'btnDelete', 'btnConfirmDelete', 'confirmDeleteTitle', 'confirmDeleteText', 'modalDefaultTitle', 'emptyNoDesc', 'clientAddBtn', 'clientModalTitle', 'clientModalNew', 'clientFieldName', 'clientFieldNiche', 'clientFieldColor', 'clientFieldCurrency'] },
+    { id: 'nav', title: 'Названия разделов', keys: ['nav_home', 'nav_visual', 'nav_posts', 'nav_stories', 'nav_tasks', 'nav_threads', 'nav_telegram', 'nav_payments', 'nav_analytics', 'nav_settings'] },
     { id: 'home', title: 'Главная (сводка)', keys: ['homeTitle', 'homeWeeksUnit', 'homeQuickBtn', 'homeKpiPosts', 'homeKpiReels', 'homeKpiStories', 'homeKpiMetaReady', 'homeKpiPayments', 'homeKpiPaidPrefix', 'homeTasksTitle', 'homeTasksAllBtn', 'homeTasksEmpty', 'homePaymentsTitle', 'homePaymentsAllBtn', 'homePaymentsEmpty', 'homeWeeksTitle', 'homeWeeksHint', 'homePostsShort', 'homeReelsShort', 'homeDuePrefix', 'homePayDuePrefix', 'homeOverdueTag'] },
     { id: 'visual', title: 'Визуал', keys: ['visualTitle', 'visualSub', 'visualScaleLabel', 'visualUploadBtn', 'visualAddIdeaBtn', 'visualDropzone', 'visualFeedEmpty', 'visualIdeasTitle', 'visualIdeasAddBtn', 'visualIdeasHint', 'visualIdeasEmpty', 'visualIdeaModalTitle', 'visualIdeaFieldTitle', 'visualIdeaFieldCover', 'visualIdeaSubmit'] },
-    { id: 'posts', title: 'Посты и карусель', keys: ['postsTitle', 'postsSub', 'postsAddBtn', 'postsEmptyWeek', 'postsSlidesBtn', 'postsModalNew', 'postsModalEdit', 'postsFieldDate', 'postsFieldFormat', 'postsFieldTopic', 'postsFieldStatus', 'postsFieldCover', 'postsFieldText', 'postsSubmitNew', 'carouselTitle', 'carouselPreviewBtn', 'carouselAddPhotoBtn', 'carouselAddEmptyBtn', 'carouselCoverBadge', 'carouselPhotoBtn', 'carouselCoverBtn', 'carouselSlideTitlePh', 'carouselSlideBodyPh', 'carouselPreviewTitle', 'carouselPrevBtn', 'carouselNextBtn', 'carouselBackBtn'] },
-    { id: 'reels', title: 'Рилсы', keys: ['reelsTitle', 'reelsSub', 'reelsAddBtn', 'reelsEmpty', 'reelsModalNew', 'reelsModalEdit', 'reelsFieldDate', 'reelsFieldStatus', 'reelsFieldIdea', 'reelsFieldHook', 'reelsFieldScript', 'reelsFieldSound', 'reelsFieldCover', 'reelsSubmitNew'] },
+    { id: 'posts', title: 'Посты, Reels и карусель', keys: ['postsTitle', 'postsSub', 'postsAddBtn', 'postsFilterAll', 'postsFilterPosts', 'postsFilterReels', 'postsTypePost', 'postsTypeReel', 'postsEmptyWeek', 'postsSlidesBtn', 'postsModalNew', 'postsModalEdit', 'postsFieldDate', 'postsFieldFormat', 'postsFieldTopic', 'postsFieldStatus', 'postsFieldCover', 'postsFieldText', 'postsSubmitNew', 'carouselTitle', 'carouselPreviewBtn', 'carouselAddPhotoBtn', 'carouselAddEmptyBtn', 'carouselCoverBadge', 'carouselPhotoBtn', 'carouselCoverBtn', 'carouselSlideTitlePh', 'carouselSlideBodyPh', 'carouselPreviewTitle', 'carouselPrevBtn', 'carouselNextBtn', 'carouselBackBtn'] },
+    { id: 'reels', title: 'Поля Reels', keys: ['reelsAddBtn', 'reelsEmpty', 'reelsModalNew', 'reelsModalEdit', 'reelsFieldDate', 'reelsFieldStatus', 'reelsFieldIdea', 'reelsFieldHook', 'reelsFieldScript', 'reelsFieldSound', 'reelsFieldCover', 'reelsSubmitNew'] },
     { id: 'stories', title: 'Сторис', keys: ['storiesTitle', 'storiesSub', 'storiesAddBtn', 'storiesFreeDay', 'storiesModalNew', 'storiesModalEdit', 'storiesFieldDate', 'storiesFieldStatus', 'storiesFieldSeries', 'storiesDayMon', 'storiesDayTue', 'storiesDayWed', 'storiesDayThu', 'storiesDayFri', 'storiesDaySat', 'storiesDaySun'] },
     { id: 'tasks', title: 'Задачи', keys: ['tasksTitle', 'tasksSub', 'tasksAddBtn', 'tasksFilterAll', 'tasksFilterActive', 'tasksFilterOverdue', 'tasksFilterDone', 'tasksDuePrefix', 'tasksEmpty', 'tasksModalNew', 'tasksModalEdit', 'tasksFieldTitle', 'tasksFieldDue', 'tasksFieldPriority'] },
     { id: 'threads', title: 'Threads', keys: ['threadsTitle', 'threadsSub', 'threadsAddBtn', 'threadsEmpty', 'threadsCharsUnit', 'threadsModalNew', 'threadsModalEdit', 'threadsFieldDate', 'threadsFieldStatus', 'threadsFieldText'] },
@@ -429,9 +436,42 @@
     };
   }
 
-  function makePrevExampleMonth(seed) {
+  function makePrevExampleMonth(mk, seed) {
     var s = seed || 1;
     var m = createEmptyMonth();
+    m.posts = [
+      {
+        id: 'p_prev_' + s + '_1', date: mk + '-14', topic: '[Пример] Пост прошлого месяца',
+        format: 'carousel', status: 'published', cover: G[5],
+        text: 'Пример поста из прошлого месяца для сортировки по месяцам.',
+        slides: [
+          { id: 'sl_prev_' + s + '_1', title: 'Обложка (пример)', body: 'Слайд прошлого месяца', bg: G[5], isCover: true }
+        ]
+      }
+    ];
+    m.reels = [
+      {
+        id: 'r_prev_' + s + '_1', date: mk + '-21', idea: '[Пример] Reels прошлого месяца',
+        hook: 'Пример хука из прошлого месяца',
+        script: 'Краткий сценарий (пример).',
+        sound: 'Оригинальный звук', status: 'published', cover: G[6]
+      }
+    ];
+    m.stories = [
+      { id: 'st_prev_' + s + '_1', date: mk + '-18', series: '[Пример] Серия сторис прошлого месяца', status: 'published' }
+    ];
+    m.tasks = [
+      { id: 't_prev_' + s + '_1', title: '[Пример] Итоги прошлого месяца', due: mk + '-28', priority: 'low', done: true }
+    ];
+    m.threads = [
+      { id: 'th_prev_' + s + '_1', date: mk + '-19', text: '[Пример] Заметка в Threads из прошлого месяца.', status: 'published' }
+    ];
+    m.telegram = [
+      { id: 'tg_prev_' + s + '_1', date: mk + '-22', title: '[Пример] Пост в Telegram прошлого месяца', type: 'value', status: 'published' }
+    ];
+    m.payments = [
+      { id: 'pay_prev_' + s + '_1', service: '[Пример] Услуга (прошлый месяц)', amount: 1000, invoiceDate: mk + '-01', dueDate: mk + '-05', status: 'paid' }
+    ];
     m.analytics = {
       followersStart: 1000 * s - 90, followersEnd: 1000 * s,
       reach: 12500 * s, er: 4.8, saves: 260 * s, shares: 90 * s,
@@ -458,11 +498,11 @@
     var prev = new Date(st.year, st.month - 1, 1);
     var pmk = prev.getFullYear() + '-' + String(prev.getMonth() + 1).padStart(2, '0');
     st.clients[0].months[mk] = makeExampleMonth(mk, 1);
-    st.clients[0].months[pmk] = makePrevExampleMonth(1);
+    st.clients[0].months[pmk] = makePrevExampleMonth(pmk, 1);
     st.clients[1].months[mk] = makeExampleMonth(mk, 2);
-    st.clients[1].months[pmk] = makePrevExampleMonth(2);
+    st.clients[1].months[pmk] = makePrevExampleMonth(pmk, 2);
     st.clients[2].months[mk] = makeExampleMonth(mk, 3);
-    st.clients[2].months[pmk] = makePrevExampleMonth(3);
+    st.clients[2].months[pmk] = makePrevExampleMonth(pmk, 3);
     return st;
   };
 })();

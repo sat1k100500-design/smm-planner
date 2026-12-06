@@ -1,18 +1,19 @@
-/* Section 3: Instagram Stories by Days of Week */
+/* Section 3: Instagram Stories by Days of Week + Monthly Sorting */
 (function () {
   var DAY_KEYS = [
     'storiesDayMon', 'storiesDayTue', 'storiesDayWed', 'storiesDayThu',
     'storiesDayFri', 'storiesDaySat', 'storiesDaySun'
   ];
   var activeWeekNum = 1;
+  var sortMode = 'date_asc';
 
-  function openStoryForm(story, presetDate) {
-    var md = SMM.getMonthData();
+  function openStoryForm(story, presetDate, origMk) {
+    var baseMk = origMk || (presetDate ? SMM.monthKeyFromDate(presetDate) : SMM.monthKey());
     var isNew = !story;
     var statuses = SMM.getList('statuses');
     var s = story || {
       id: SMM.uid('st'),
-      date: presetDate || SMM.defaultDate(),
+      date: presetDate || SMM.defaultDate(baseMk),
       series: '',
       status: statuses[0] ? statuses[0].id : 'idea'
     };
@@ -36,7 +37,7 @@
       s.date = this.date.value;
       s.status = this.status.value;
       s.series = this.series.value.trim();
-      if (isNew) md.stories.push(s);
+      SMM.upsertMonthItem('stories', s, 'date', isNew ? null : baseMk);
       SMM.save();
       SMM.closeModal();
       SMM.render();
@@ -44,10 +45,13 @@
   }
 
   SMM.sections.stories = function (container) {
+    var curMk = SMM.monthKey();
     var md = SMM.getMonthData();
     var weeks = SMM.getWeeksOfMonth();
     if (activeWeekNum > weeks.length) activeWeekNum = 1;
     var curWeek = weeks[activeWeekNum - 1];
+    var byMonth = sortMode === 'month_asc' || sortMode === 'month_desc';
+    var isDesc = sortMode === 'date_desc' || sortMode === 'month_desc';
 
     SMM.setQuickAction('<button class="btn btn-primary" id="addStoryBtn">' + SMM.editable('storiesAddBtn') + '</button>');
     document.getElementById('addStoryBtn').onclick = function (e) {
@@ -55,60 +59,102 @@
       openStoryForm(null);
     };
 
-    var chips = '<div class="weeks-strip">' +
-      weeks.map(function (w) {
-        return '<button class="week-chip' + (activeWeekNum === w.num ? ' active' : '') +
-          '" data-swk="' + w.num + '">' + SMM.esc(w.label) + ' (' + w.range + ')</button>';
-      }).join('') + '</div>';
+    var bodyHtml = '';
+    if (byMonth) {
+      var months = SMM.getAllMonths(sortMode === 'month_desc' ? 'desc' : 'asc');
+      bodyHtml = months.map(function (m) {
+        var list = (m.data.stories || []).slice().sort(function (a, b) {
+          var c = (a.date || '').localeCompare(b.date || '');
+          return isDesc ? -c : c;
+        });
+        return '<div class="month-group">' +
+          '<div class="month-heading">' +
+          '<div class="month-heading-title"><h3>' + SMM.esc(m.label) + '</h3>' +
+          '<span class="month-meta-pill">' + list.length + ' ' + SMM.esc(SMM.t('pcsSuffix')) + '</span></div>' +
+          '<div class="row-gap">' +
+          '<button class="btn btn-soft btn-xs" data-sadd="' + SMM.defaultDate(m.mk) + '">+ ' + SMM.esc(SMM.t('btnAdd')) + '</button>' +
+          '<button class="btn btn-soft btn-xs" data-jump-mk="' + m.mk + '">' + SMM.esc(SMM.t('monthOpenBtn')) + '</button>' +
+          '</div></div>' +
+          (list.length ? '<div class="grid-3">' + list.map(function (s) {
+            return '<div class="card" style="padding:14px;">' +
+              '<div class="row-between" style="margin-bottom:8px;">' +
+              '<span class="badge st-idea">' + SMM.formatShortDate(s.date) + '</span>' +
+              SMM.statusBadge(s.status) + '</div>' +
+              '<div style="margin-bottom:10px;line-height:1.45;">' + SMM.esc(s.series) + '</div>' +
+              '<div class="row-gap">' +
+              '<button class="btn btn-soft btn-xs" data-sedit="' + s.id + '" data-mk="' + m.mk + '">' + SMM.esc(SMM.t('btnEditShort')) + '</button>' +
+              '<button class="btn btn-danger-soft btn-xs" data-sdel="' + s.id + '" data-mk="' + m.mk + '">×</button>' +
+              '</div></div>';
+          }).join('') + '</div>'
+            : '<div class="empty-state small">' + SMM.editable('monthEmpty') + '</div>') +
+          '</div>';
+      }).join('');
+    } else {
+      var chips = '<div class="weeks-strip">' +
+        weeks.map(function (w) {
+          return '<button class="week-chip' + (activeWeekNum === w.num ? ' active' : '') +
+            '" data-swk="' + w.num + '">' + SMM.esc(w.label) + ' (' + w.range + ')</button>';
+        }).join('') + '</div>';
 
-    var cols = [];
-    for (var d = curWeek.startDay; d <= curWeek.endDay; d++) {
-      var dt = new Date(SMM.state.year, SMM.state.month, d);
-      var dow = (dt.getDay() + 6) % 7;
-      var iso = SMM.monthKey() + '-' + String(d).padStart(2, '0');
-      var dayStories = md.stories.filter(function (s) { return s.date === iso; });
+      var days = [];
+      for (var d = curWeek.startDay; d <= curWeek.endDay; d++) days.push(d);
+      if (isDesc) days.reverse();
 
-      cols.push(
-        '<div class="story-day-col">' +
-        '<div class="story-day-head"><span>' + SMM.editable(DAY_KEYS[dow]) + ', ' + String(d).padStart(2, '0') + '.' +
-        String(SMM.state.month + 1).padStart(2, '0') + '</span>' +
-        '<button class="btn btn-soft btn-xs" data-sadd="' + iso + '">+</button></div>' +
-        (dayStories.length ? dayStories.map(function (s) {
-          return '<div class="story-card">' +
-            '<div style="margin-bottom:6px;">' + SMM.statusBadge(s.status) + '</div>' +
-            '<div style="margin-bottom:8px;line-height:1.4;">' + SMM.esc(s.series) + '</div>' +
-            '<div class="row-gap">' +
-            '<button class="btn btn-soft btn-xs" data-sedit="' + s.id + '">✎</button>' +
-            '<button class="btn btn-danger-soft btn-xs" data-sdel="' + s.id + '">×</button>' +
-            '</div></div>';
-        }).join('') : '<span class="small muted" style="opacity:0.65;">' + SMM.esc(SMM.t('storiesFreeDay')) + '</span>') +
-        '</div>'
-      );
+      var cols = days.map(function (dayNum) {
+        var dt = new Date(SMM.state.year, SMM.state.month, dayNum);
+        var dow = (dt.getDay() + 6) % 7;
+        var iso = curMk + '-' + String(dayNum).padStart(2, '0');
+        var dayStories = md.stories.filter(function (s) { return s.date === iso; });
+
+        return '<div class="story-day-col">' +
+          '<div class="story-day-head"><span>' + SMM.editable(DAY_KEYS[dow]) + ', ' + String(dayNum).padStart(2, '0') + '.' +
+          String(SMM.state.month + 1).padStart(2, '0') + '</span>' +
+          '<button class="btn btn-soft btn-xs" data-sadd="' + iso + '">+</button></div>' +
+          (dayStories.length ? dayStories.map(function (s) {
+            return '<div class="story-card">' +
+              '<div style="margin-bottom:6px;">' + SMM.statusBadge(s.status) + '</div>' +
+              '<div style="margin-bottom:8px;line-height:1.4;">' + SMM.esc(s.series) + '</div>' +
+              '<div class="row-gap">' +
+              '<button class="btn btn-soft btn-xs" data-sedit="' + s.id + '" data-mk="' + curMk + '">✎</button>' +
+              '<button class="btn btn-danger-soft btn-xs" data-sdel="' + s.id + '" data-mk="' + curMk + '">×</button>' +
+              '</div></div>';
+          }).join('') : '<span class="small muted" style="opacity:0.65;">' + SMM.esc(SMM.t('storiesFreeDay')) + '</span>') +
+          '</div>';
+      });
+
+      bodyHtml = chips + '<div class="stories-days">' + cols.join('') + '</div>';
     }
 
     container.innerHTML =
       '<div class="section-header"><div><h2 class="section-title">' + SMM.editable('storiesTitle') + '</h2>' +
-      '<p class="section-sub">' + SMM.editable('storiesSub') + ' · ' + SMM.esc(curWeek.label) + ' (' + curWeek.range + ')</p></div></div>' +
-      chips +
-      '<div class="stories-days">' + cols.join('') + '</div>';
+      '<p class="section-sub">' + SMM.editable('storiesSub') + (byMonth ? '' : ' · ' + SMM.esc(curWeek.label) + ' (' + curWeek.range + ')') + '</p></div>' +
+      SMM.sortSelectHtml('storiesSortSelect', sortMode) + '</div>' +
+      bodyHtml;
+
+    var sortEl = document.getElementById('storiesSortSelect');
+    if (sortEl) sortEl.onchange = function () { sortMode = this.value; SMM.render(); };
 
     container.querySelectorAll('[data-swk]').forEach(function (b) {
       b.onclick = function () { activeWeekNum = Number(b.getAttribute('data-swk')); SMM.render(); };
+    });
+    container.querySelectorAll('[data-jump-mk]').forEach(function (b) {
+      b.onclick = function () { sortMode = 'date_asc'; SMM.jumpToMonthKey(b.getAttribute('data-jump-mk')); };
     });
     container.querySelectorAll('[data-sadd]').forEach(function (b) {
       b.onclick = function () { openStoryForm(null, b.getAttribute('data-sadd')); };
     });
     container.querySelectorAll('[data-sedit]').forEach(function (b) {
       b.onclick = function () {
-        var s = md.stories.find(function (x) { return x.id === b.getAttribute('data-sedit'); });
-        if (s) openStoryForm(s);
+        var hit = SMM.findMonthItem('stories', b.getAttribute('data-sedit'), b.getAttribute('data-mk'));
+        if (hit) openStoryForm(hit.item, hit.item.date, hit.mk);
       };
     });
     container.querySelectorAll('[data-sdel]').forEach(function (b) {
       b.onclick = function () {
         var sid = b.getAttribute('data-sdel');
+        var mk = b.getAttribute('data-mk');
         SMM.confirmAction(SMM.t('confirmDeleteText'), function () {
-          md.stories = md.stories.filter(function (x) { return x.id !== sid; });
+          SMM.deleteMonthItem('stories', sid, mk);
           SMM.save();
           SMM.render();
         });

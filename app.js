@@ -9,7 +9,7 @@
   ];
 
   var NAV_IDS = [
-    'home', 'visual', 'posts', 'reels', 'stories',
+    'home', 'visual', 'posts', 'stories',
     'tasks', 'threads', 'telegram', 'payments', 'analytics'
   ];
 
@@ -49,6 +49,14 @@
     Object.keys(def.LABELS).forEach(function (k) {
       if (typeof st.labels[k] !== 'string') st.labels[k] = def.LABELS[k];
     });
+    if (st.labels.nav_posts === 'Посты IG') st.labels.nav_posts = def.LABELS.nav_posts;
+    if (st.labels.postsTitle === 'Instagram посты') st.labels.postsTitle = def.LABELS.postsTitle;
+    if (st.labels.postsSub === 'Нажмите «Кадры» на любом посте, чтобы открыть редактор карусели') {
+      st.labels.postsSub = def.LABELS.postsSub;
+    }
+    if (st.labels.postsEmptyWeek === 'На этой неделе постов пока нет') {
+      st.labels.postsEmptyWeek = def.LABELS.postsEmptyWeek;
+    }
     if (!st.lists || typeof st.lists !== 'object') st.lists = {};
     Object.keys(def.LISTS).forEach(function (lk) {
       if (!Array.isArray(st.lists[lk]) || !st.lists[lk].length) {
@@ -70,7 +78,7 @@
     if (!st.clients.some(function (c) { return c.id === st.activeClientId; })) {
       st.activeClientId = st.clients[0].id;
     }
-    if (!st.activeSection) st.activeSection = 'home';
+    if (!st.activeSection || st.activeSection === 'reels') st.activeSection = st.activeSection === 'reels' ? 'posts' : 'home';
     if (typeof st.year !== 'number') st.year = new Date().getFullYear();
     if (typeof st.month !== 'number') st.month = new Date().getMonth();
     return st;
@@ -300,7 +308,119 @@
     return p.length === 3 ? p[2] + '.' + p[1] : dateStr;
   };
 
-  SMM.defaultDate = function () { return this.monthKey() + '-08'; };
+  SMM.defaultDate = function (mk) { return (mk || this.monthKey()) + '-08'; };
+
+  SMM.monthKeyFromDate = function (dateStr) {
+    if (typeof dateStr === 'string' && /^\d{4}-\d{2}/.test(dateStr)) {
+      return dateStr.slice(0, 7);
+    }
+    return this.monthKey();
+  };
+
+  SMM.formatMonthKey = function (mk) {
+    if (!mk || !/^\d{4}-\d{2}$/.test(mk)) return String(mk || '');
+    var parts = mk.split('-');
+    var y = parseInt(parts[0], 10);
+    var mIdx = parseInt(parts[1], 10) - 1;
+    return (MONTHS_RU[mIdx] || parts[1]) + ' ' + y;
+  };
+
+  SMM.jumpToMonthKey = function (mk) {
+    if (!mk || !/^\d{4}-\d{2}$/.test(mk)) return;
+    var parts = mk.split('-');
+    this.state.year = parseInt(parts[0], 10);
+    this.state.month = parseInt(parts[1], 10) - 1;
+    this.save();
+    this.render();
+  };
+
+  SMM.getAllMonths = function (order) {
+    var client = this.getClient();
+    if (!client.months) client.months = {};
+    var curMk = this.monthKey();
+    if (!client.months[curMk]) client.months[curMk] = window.SMM_DEFAULTS.createEmptyMonth();
+    var keys = Object.keys(client.months).filter(function (k) { return /^\d{4}-\d{2}$/.test(k); });
+    keys.sort(function (a, b) { return order === 'desc' ? b.localeCompare(a) : a.localeCompare(b); });
+    var self = this;
+    return keys.map(function (mk) {
+      return { mk: mk, label: self.formatMonthKey(mk), data: self.getMonthData(mk) };
+    });
+  };
+
+  SMM.upsertMonthItem = function (collection, item, dateField, origMk) {
+    var targetMk = this.monthKeyFromDate(item[dateField]);
+    var sourceMk = origMk || targetMk;
+    if (origMk && origMk !== targetMk) {
+      var oldMd = this.getMonthData(sourceMk);
+      if (Array.isArray(oldMd[collection])) {
+        oldMd[collection] = oldMd[collection].filter(function (x) { return x.id !== item.id; });
+      }
+    }
+    var targetMd = this.getMonthData(targetMk);
+    if (!Array.isArray(targetMd[collection])) targetMd[collection] = [];
+    var idx = targetMd[collection].findIndex(function (x) { return x.id === item.id; });
+    if (idx === -1) targetMd[collection].push(item);
+    else targetMd[collection][idx] = item;
+    return targetMk;
+  };
+
+  SMM.deleteMonthItem = function (collection, id, mk) {
+    if (mk) {
+      var md = this.getMonthData(mk);
+      if (Array.isArray(md[collection])) {
+        md[collection] = md[collection].filter(function (x) { return x.id !== id; });
+      }
+      return;
+    }
+    var client = this.getClient();
+    Object.keys(client.months || {}).forEach(function (k) {
+      var m = client.months[k];
+      if (m && Array.isArray(m[collection])) {
+        m[collection] = m[collection].filter(function (x) { return x.id !== id; });
+      }
+    });
+  };
+
+  SMM.findMonthItem = function (collection, id, mk) {
+    if (mk) {
+      var md = this.getMonthData(mk);
+      var hit = (md[collection] || []).find(function (x) { return x.id === id; });
+      if (hit) return { item: hit, mk: mk, data: md };
+    }
+    var client = this.getClient();
+    var keys = Object.keys(client.months || {});
+    for (var i = 0; i < keys.length; i++) {
+      var m = client.months[keys[i]];
+      if (m && Array.isArray(m[collection])) {
+        var found = m[collection].find(function (x) { return x.id === id; });
+        if (found) return { item: found, mk: keys[i], data: m };
+      }
+    }
+    return null;
+  };
+
+  SMM.sortSelectHtml = function (id, current, opts) {
+    var o = opts || {};
+    var options = [];
+    if (o.includeManual) {
+      options.push({ val: 'manual', key: 'sortManual' });
+    }
+    options.push(
+      { val: 'date_asc', key: 'sortDateAsc' },
+      { val: 'date_desc', key: 'sortDateDesc' },
+      { val: 'month_asc', key: 'sortMonthAsc' },
+      { val: 'month_desc', key: 'sortMonthDesc' }
+    );
+    var self = this;
+    return '<label class="sort-control">' +
+      '<span>' + esc(this.t('sortLabel')) + '</span>' +
+      '<select class="sort-select" id="' + esc(id) + '">' +
+      options.map(function (opt) {
+        return '<option value="' + opt.val + '"' + (current === opt.val ? ' selected' : '') + '>' +
+          esc(self.t(opt.key)) + '</option>';
+      }).join('') +
+      '</select></label>';
+  };
 
   SMM.coverStyle = function (cover, fallbackIdx) {
     if (cover && (cover.indexOf('data:') === 0 || cover.indexOf('http') === 0)) {
@@ -349,19 +469,31 @@
   };
 
   SMM.renderChrome = function () {
-    var self = this;
     document.title = this.t('appTitle');
     document.getElementById('appBrandTitle').innerHTML = this.editable('appTitle');
-    document.getElementById('monthLabel').textContent = MONTHS_RU[this.state.month] + ' ' + this.state.year;
+
+    var mSel = document.getElementById('monthSelect');
+    var ySel = document.getElementById('yearSelect');
+    if (mSel) {
+      mSel.innerHTML = MONTHS_RU.map(function (name, idx) {
+        return '<option value="' + idx + '"' + (idx === SMM.state.month ? ' selected' : '') + '>' + esc(name) + '</option>';
+      }).join('');
+    }
+    if (ySel) {
+      var curY = this.state.year;
+      var startY = Math.min(curY - 2, 2024);
+      var endY = Math.max(curY + 3, 2029);
+      var yOpts = [];
+      for (var yy = startY; yy <= endY; yy++) {
+        yOpts.push('<option value="' + yy + '"' + (yy === curY ? ' selected' : '') + '>' + yy + '</option>');
+      }
+      ySel.innerHTML = yOpts.join('');
+    }
 
     var setBtn = document.getElementById('openSettingsBtn');
     setBtn.innerHTML = this.editable('btnSettings');
     setBtn.classList.toggle('btn-primary', this.state.activeSection === 'settings');
     setBtn.classList.toggle('btn-soft', this.state.activeSection !== 'settings');
-
-    document.querySelectorAll('[data-collage]').forEach(function (el) {
-      el.innerHTML = self.editable(el.getAttribute('data-collage'));
-    });
   };
 
   SMM.renderClients = function () {
@@ -559,6 +691,22 @@
       self.save();
       self.render();
     };
+    var mSel = document.getElementById('monthSelect');
+    var ySel = document.getElementById('yearSelect');
+    if (mSel) {
+      mSel.onchange = function () {
+        self.state.month = parseInt(this.value, 10) || 0;
+        self.save();
+        self.render();
+      };
+    }
+    if (ySel) {
+      ySel.onchange = function () {
+        self.state.year = parseInt(this.value, 10) || new Date().getFullYear();
+        self.save();
+        self.render();
+      };
+    }
     document.getElementById('openSettingsBtn').onclick = function (e) {
       if (e.target.closest('.ed-pen') || e.target.closest('.ed-inline-input')) return;
       self.state.activeSection = self.state.activeSection === 'settings' ? 'home' : 'settings';

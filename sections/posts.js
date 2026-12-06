@@ -1,6 +1,9 @@
-/* Section 1: Instagram Posts + Carousel Slide Editor */
+/* Section 1: Unified Instagram Posts & Reels + Carousel Slide Editor */
 (function () {
   var selectedWeek = 0;
+  var selectedMonthFilter = 'all';
+  var typeFilter = 'all'; // 'all' | 'posts' | 'reels'
+  var sortMode = 'date_asc'; // 'date_asc' | 'date_desc' | 'month_asc' | 'month_desc'
 
   function ensureSlides(post) {
     if (!Array.isArray(post.slides) || !post.slides.length) {
@@ -20,14 +23,15 @@
     if (cov && cov.bg) post.cover = cov.bg;
   }
 
-  function openPostForm(post) {
-    var md = SMM.getMonthData();
+  function openPostForm(post, origMk, presetMk) {
+    var baseMk = origMk || presetMk || SMM.monthKey();
+    var md = SMM.getMonthData(baseMk);
     var isNew = !post;
     var formats = SMM.getList('postFormats');
     var statuses = SMM.getList('statuses');
     var p = post || {
       id: SMM.uid('p'),
-      date: SMM.defaultDate(),
+      date: SMM.defaultDate(baseMk),
       topic: '',
       format: formats[0] ? formats[0].id : '',
       status: statuses[0] ? statuses[0].id : 'idea',
@@ -72,70 +76,209 @@
         p.cover = uploadedCover;
         if (p.slides && p.slides[0]) p.slides[0].bg = uploadedCover;
       }
-      if (isNew) {
-        ensureSlides(p);
-        md.posts.push(p);
-      }
+      if (isNew) ensureSlides(p);
+      SMM.upsertMonthItem('posts', p, 'date', isNew ? null : baseMk);
       SMM.save();
       SMM.closeModal();
       SMM.render();
     };
   }
 
+  function renderPostCard(p, mk, idx) {
+    var slidesCount = (p.slides || []).length || 1;
+    var fmtLabel = SMM.getListLabel('postFormats', p.format);
+    return '<div class="content-item is-post">' +
+      '<div class="thumb-45" style="' + SMM.coverStyle(p.cover, idx) + '"></div>' +
+      '<div class="item-main">' +
+      '<div class="item-top">' +
+      '<span class="badge badge-post">' + SMM.esc(SMM.t('postsTypePost')) + '</span>' +
+      '<span class="badge st-idea">' + SMM.formatShortDate(p.date) + '</span>' +
+      '<span class="badge st-idea">' + SMM.esc(fmtLabel) + '</span>' +
+      SMM.statusBadge(p.status) + '</div>' +
+      '<h4 class="item-title">' + SMM.esc(p.topic) + '</h4>' +
+      '<p class="item-desc">' + SMM.esc(p.text || SMM.t('emptyNoDesc')) + '</p>' +
+      '<div class="item-actions">' +
+      '<button class="btn btn-rose btn-xs" data-carousel="' + p.id + '" data-mk="' + mk + '">' + SMM.esc(SMM.t('postsSlidesBtn')) + ' (' + slidesCount + ')</button>' +
+      '<button class="btn btn-soft btn-xs" data-edit="' + p.id + '" data-mk="' + mk + '">' + SMM.esc(SMM.t('btnEdit')) + '</button>' +
+      '<button class="btn btn-danger-soft btn-xs" data-del="' + p.id + '" data-mk="' + mk + '">' + SMM.esc(SMM.t('btnDelete')) + '</button>' +
+      '</div></div></div>';
+  }
+
+  function renderReelCard(r, mk, idx) {
+    return '<div class="content-item is-reel">' +
+      '<div class="thumb-45" style="' + SMM.coverStyle(r.cover, idx + 2) + '"></div>' +
+      '<div class="item-main">' +
+      '<div class="item-top">' +
+      '<span class="badge badge-reel">' + SMM.esc(SMM.t('postsTypeReel')) + '</span>' +
+      '<span class="badge st-idea">' + SMM.formatShortDate(r.date) + '</span>' +
+      SMM.statusBadge(r.status) + '</div>' +
+      '<h4 class="item-title">' + SMM.esc(r.idea) + '</h4>' +
+      (r.hook ? '<div class="small" style="margin-bottom:4px;"><strong>' + SMM.esc(SMM.t('reelsFieldHook')) + ':</strong> ' + SMM.esc(r.hook) + '</div>' : '') +
+      (r.script ? '<p class="item-desc">' + SMM.esc(r.script) + '</p>' : '') +
+      (r.sound ? '<div class="small muted" style="margin-top:4px;">♪ ' + SMM.esc(r.sound) + '</div>' : '') +
+      '<div class="item-actions">' +
+      '<button class="btn btn-soft btn-xs" data-redit="' + r.id + '" data-mk="' + mk + '">' + SMM.esc(SMM.t('btnEdit')) + '</button>' +
+      '<button class="btn btn-danger-soft btn-xs" data-rdel="' + r.id + '" data-mk="' + mk + '">' + SMM.esc(SMM.t('btnDelete')) + '</button>' +
+      '</div></div></div>';
+  }
+
+  function mergeItems(md, mk) {
+    var items = [];
+    if (typeFilter === 'all' || typeFilter === 'posts') {
+      (md.posts || []).forEach(function (p) {
+        items.push({ kind: 'post', date: p.date || '', item: p, mk: mk });
+      });
+    }
+    if (typeFilter === 'all' || typeFilter === 'reels') {
+      (md.reels || []).forEach(function (r) {
+        items.push({ kind: 'reel', date: r.date || '', item: r, mk: mk });
+      });
+    }
+    return items;
+  }
+
+  function sortItems(items, desc) {
+    return items.sort(function (a, b) {
+      var cmp = (a.date || '').localeCompare(b.date || '');
+      return desc ? -cmp : cmp;
+    });
+  }
+
   SMM.sections.posts = function (container) {
+    var curMk = SMM.monthKey();
     var md = SMM.getMonthData();
     var weeks = SMM.getWeeksOfMonth();
+    var byMonth = sortMode === 'month_asc' || sortMode === 'month_desc';
+    var isDesc = sortMode === 'date_desc' || sortMode === 'month_desc';
 
-    SMM.setQuickAction('<button class="btn btn-primary" id="addPostBtn">' + SMM.editable('postsAddBtn') + '</button>');
+    SMM.setQuickAction(
+      '<div class="row-gap">' +
+      '<button class="btn btn-primary" id="addPostBtn">' + SMM.editable('postsAddBtn') + '</button>' +
+      '<button class="btn btn-rose" id="addReelBtn">' + SMM.editable('reelsAddBtn') + '</button>' +
+      '</div>'
+    );
     document.getElementById('addPostBtn').onclick = function (e) {
       if (e.target.closest('.ed-pen') || e.target.closest('.ed-inline-input')) return;
       openPostForm(null);
     };
+    document.getElementById('addReelBtn').onclick = function (e) {
+      if (e.target.closest('.ed-pen') || e.target.closest('.ed-inline-input')) return;
+      if (SMM.openReelForm) SMM.openReelForm(null);
+    };
 
-    var chipsHtml = '<div class="weeks-strip">' +
-      '<button class="week-chip' + (selectedWeek === 0 ? ' active' : '') + '" data-wk="0">' + SMM.editable('allWeeks') + '</button>' +
-      weeks.map(function (w) {
-        return '<button class="week-chip' + (selectedWeek === w.num ? ' active' : '') +
-          '" data-wk="' + w.num + '">' + SMM.esc(w.label) + ' (' + w.range + ')</button>';
-      }).join('') + '</div>';
+    var allMonths = SMM.getAllMonths(sortMode === 'month_desc' ? 'desc' : 'asc');
+    var totalPosts = 0, totalReels = 0;
+    if (byMonth) {
+      allMonths.forEach(function (m) {
+        totalPosts += (m.data.posts || []).length;
+        totalReels += (m.data.reels || []).length;
+      });
+    } else {
+      totalPosts = (md.posts || []).length;
+      totalReels = (md.reels || []).length;
+    }
 
-    var visibleWeeks = selectedWeek === 0
-      ? weeks
-      : weeks.filter(function (w) { return w.num === selectedWeek; });
+    var filterBar =
+      '<div class="filter-bar">' +
+      '<div class="type-pills">' +
+      '<button class="type-pill' + (typeFilter === 'all' ? ' active' : '') + '" data-tf="all">' + SMM.editable('postsFilterAll') + ' (' + (totalPosts + totalReels) + ')</button>' +
+      '<button class="type-pill' + (typeFilter === 'posts' ? ' active' : '') + '" data-tf="posts">' + SMM.editable('postsFilterPosts') + ' (' + totalPosts + ')</button>' +
+      '<button class="type-pill' + (typeFilter === 'reels' ? ' active' : '') + '" data-tf="reels">' + SMM.editable('postsFilterReels') + ' (' + totalReels + ')</button>' +
+      '</div>' +
+      SMM.sortSelectHtml('postsSortSelect', sortMode) +
+      '</div>';
 
-    var groupsHtml = visibleWeeks.map(function (w) {
-      var list = md.posts
-        .filter(function (p) { return SMM.weekForDate(p.date) === w.num; })
-        .sort(function (a, b) { return (a.date || '').localeCompare(b.date || ''); });
+    var bodyHtml = '';
 
-      return '<div class="week-group"><div class="week-heading"><h3>' + SMM.esc(w.label) + '</h3>' +
-        '<span class="week-dates">' + w.range + ' · ' + list.length + ' ' + SMM.esc(SMM.t('pcsSuffix')) + '</span></div>' +
-        (list.length ? '<div class="grid-2">' + list.map(function (p, idx) {
-          var slidesCount = (p.slides || []).length || 1;
-          var fmtLabel = SMM.getListLabel('postFormats', p.format);
-          return '<div class="content-item">' +
-            '<div class="thumb-45" style="' + SMM.coverStyle(p.cover, idx) + '"></div>' +
-            '<div class="item-main">' +
-            '<div class="item-top"><span class="badge st-idea">' + SMM.formatShortDate(p.date) + '</span>' +
-            '<span class="badge st-idea">' + SMM.esc(fmtLabel) + '</span>' +
-            SMM.statusBadge(p.status) + '</div>' +
-            '<h4 class="item-title">' + SMM.esc(p.topic) + '</h4>' +
-            '<p class="item-desc">' + SMM.esc(p.text || SMM.t('emptyNoDesc')) + '</p>' +
-            '<div class="item-actions">' +
-            '<button class="btn btn-rose btn-xs" data-carousel="' + p.id + '">' + SMM.esc(SMM.t('postsSlidesBtn')) + ' (' + slidesCount + ')</button>' +
-            '<button class="btn btn-soft btn-xs" data-edit="' + p.id + '">' + SMM.esc(SMM.t('btnEdit')) + '</button>' +
-            '<button class="btn btn-danger-soft btn-xs" data-del="' + p.id + '">' + SMM.esc(SMM.t('btnDelete')) + '</button>' +
-            '</div></div></div>';
-        }).join('') + '</div>'
-          : '<div class="empty-state small">' + SMM.editable('postsEmptyWeek') + '</div>') +
-        '</div>';
-    }).join('');
+    if (byMonth) {
+      var monthChips = '<div class="weeks-strip">' +
+        '<button class="week-chip' + (selectedMonthFilter === 'all' ? ' active' : '') + '" data-mf="all">' + SMM.editable('allMonths') + '</button>' +
+        allMonths.map(function (m) {
+          var cnt = mergeItems(m.data, m.mk).length;
+          return '<button class="week-chip' + (selectedMonthFilter === m.mk ? ' active' : '') + '" data-mf="' + m.mk + '">' +
+            SMM.esc(m.label) + ' (' + cnt + ')</button>';
+        }).join('') + '</div>';
+
+      var visibleMonths = selectedMonthFilter === 'all'
+        ? allMonths
+        : allMonths.filter(function (m) { return m.mk === selectedMonthFilter; });
+
+      var monthGroups = visibleMonths.map(function (m) {
+        var list = sortItems(mergeItems(m.data, m.mk), isDesc);
+        return '<div class="month-group">' +
+          '<div class="month-heading">' +
+          '<div class="month-heading-title"><h3>' + SMM.esc(m.label) + '</h3>' +
+          '<span class="month-meta-pill">' + list.length + ' ' + SMM.esc(SMM.t('pcsSuffix')) + '</span></div>' +
+          '<div class="row-gap">' +
+          '<button class="btn btn-soft btn-xs" data-madd-post="' + m.mk + '">' + SMM.esc(SMM.t('postsAddBtn')) + '</button>' +
+          '<button class="btn btn-rose btn-xs" data-madd-reel="' + m.mk + '">' + SMM.esc(SMM.t('reelsAddBtn')) + '</button>' +
+          '<button class="btn btn-soft btn-xs" data-jump-mk="' + m.mk + '">' + SMM.esc(SMM.t('monthOpenBtn')) + '</button>' +
+          '</div></div>' +
+          (list.length ? '<div class="grid-2">' + list.map(function (entry, idx) {
+            return entry.kind === 'post'
+              ? renderPostCard(entry.item, entry.mk, idx)
+              : renderReelCard(entry.item, entry.mk, idx);
+          }).join('') + '</div>'
+            : '<div class="empty-state small">' + SMM.editable('monthEmpty') + '</div>') +
+          '</div>';
+      }).join('');
+
+      bodyHtml = monthChips + monthGroups;
+    } else {
+      var chipsHtml = '<div class="weeks-strip">' +
+        '<button class="week-chip' + (selectedWeek === 0 ? ' active' : '') + '" data-wk="0">' + SMM.editable('allWeeks') + '</button>' +
+        weeks.map(function (w) {
+          return '<button class="week-chip' + (selectedWeek === w.num ? ' active' : '') +
+            '" data-wk="' + w.num + '">' + SMM.esc(w.label) + ' (' + w.range + ')</button>';
+        }).join('') + '</div>';
+
+      var visibleWeeks = selectedWeek === 0
+        ? weeks.slice()
+        : weeks.filter(function (w) { return w.num === selectedWeek; });
+      if (isDesc) visibleWeeks.reverse();
+
+      var allMonthEntries = mergeItems(md, curMk);
+
+      var groupsHtml = visibleWeeks.map(function (w) {
+        var list = sortItems(allMonthEntries.filter(function (e) {
+          return SMM.weekForDate(e.date) === w.num;
+        }), isDesc);
+
+        return '<div class="week-group"><div class="week-heading"><h3>' + SMM.esc(w.label) + '</h3>' +
+          '<span class="week-dates">' + w.range + ' · ' + list.length + ' ' + SMM.esc(SMM.t('pcsSuffix')) + '</span></div>' +
+          (list.length ? '<div class="grid-2">' + list.map(function (entry, idx) {
+            return entry.kind === 'post'
+              ? renderPostCard(entry.item, entry.mk, idx)
+              : renderReelCard(entry.item, entry.mk, idx);
+          }).join('') + '</div>'
+            : '<div class="empty-state small">' + SMM.editable('postsEmptyWeek') + '</div>') +
+          '</div>';
+      }).join('');
+
+      bodyHtml = chipsHtml + groupsHtml;
+    }
 
     container.innerHTML =
       '<div class="section-header"><div><h2 class="section-title">' + SMM.editable('postsTitle') + '</h2>' +
       '<p class="section-sub">' + SMM.editable('postsSub') + '</p></div></div>' +
-      chipsHtml + groupsHtml;
+      filterBar + bodyHtml;
 
+    var sortEl = document.getElementById('postsSortSelect');
+    if (sortEl) {
+      sortEl.onchange = function () {
+        sortMode = this.value;
+        selectedMonthFilter = 'all';
+        SMM.render();
+      };
+    }
+
+    container.querySelectorAll('[data-tf]').forEach(function (b) {
+      b.onclick = function (e) {
+        if (e.target.closest('.ed-pen') || e.target.closest('.ed-inline-input')) return;
+        typeFilter = b.getAttribute('data-tf');
+        SMM.render();
+      };
+    });
     container.querySelectorAll('[data-wk]').forEach(function (b) {
       b.onclick = function (e) {
         if (e.target.closest('.ed-pen') || e.target.closest('.ed-inline-input')) return;
@@ -143,23 +286,61 @@
         SMM.render();
       };
     });
+    container.querySelectorAll('[data-mf]').forEach(function (b) {
+      b.onclick = function (e) {
+        if (e.target.closest('.ed-pen') || e.target.closest('.ed-inline-input')) return;
+        selectedMonthFilter = b.getAttribute('data-mf');
+        SMM.render();
+      };
+    });
+    container.querySelectorAll('[data-jump-mk]').forEach(function (b) {
+      b.onclick = function () {
+        sortMode = 'date_asc';
+        SMM.jumpToMonthKey(b.getAttribute('data-jump-mk'));
+      };
+    });
+    container.querySelectorAll('[data-madd-post]').forEach(function (b) {
+      b.onclick = function () { openPostForm(null, null, b.getAttribute('data-madd-post')); };
+    });
+    container.querySelectorAll('[data-madd-reel]').forEach(function (b) {
+      b.onclick = function () { if (SMM.openReelForm) SMM.openReelForm(null, null, b.getAttribute('data-madd-reel')); };
+    });
+
     container.querySelectorAll('[data-edit]').forEach(function (b) {
       b.onclick = function () {
-        var p = md.posts.find(function (x) { return x.id === b.getAttribute('data-edit'); });
-        if (p) openPostForm(p);
+        var hit = SMM.findMonthItem('posts', b.getAttribute('data-edit'), b.getAttribute('data-mk'));
+        if (hit) openPostForm(hit.item, hit.mk);
       };
     });
     container.querySelectorAll('[data-carousel]').forEach(function (b) {
       b.onclick = function () {
-        var p = md.posts.find(function (x) { return x.id === b.getAttribute('data-carousel'); });
-        if (p && SMM.openCarouselEditor) SMM.openCarouselEditor(p);
+        var hit = SMM.findMonthItem('posts', b.getAttribute('data-carousel'), b.getAttribute('data-mk'));
+        if (hit && SMM.openCarouselEditor) SMM.openCarouselEditor(hit.item);
       };
     });
     container.querySelectorAll('[data-del]').forEach(function (b) {
       b.onclick = function () {
         var pid = b.getAttribute('data-del');
+        var mk = b.getAttribute('data-mk');
         SMM.confirmAction(SMM.t('confirmDeleteText'), function () {
-          md.posts = md.posts.filter(function (x) { return x.id !== pid; });
+          SMM.deleteMonthItem('posts', pid, mk);
+          SMM.save();
+          SMM.render();
+        });
+      };
+    });
+    container.querySelectorAll('[data-redit]').forEach(function (b) {
+      b.onclick = function () {
+        var hit = SMM.findMonthItem('reels', b.getAttribute('data-redit'), b.getAttribute('data-mk'));
+        if (hit && SMM.openReelForm) SMM.openReelForm(hit.item, hit.mk);
+      };
+    });
+    container.querySelectorAll('[data-rdel]').forEach(function (b) {
+      b.onclick = function () {
+        var rid = b.getAttribute('data-rdel');
+        var mk = b.getAttribute('data-mk');
+        SMM.confirmAction(SMM.t('confirmDeleteText'), function () {
+          SMM.deleteMonthItem('reels', rid, mk);
           SMM.save();
           SMM.render();
         });
