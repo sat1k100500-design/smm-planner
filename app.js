@@ -27,6 +27,35 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
+  function isHexColor(str) {
+    return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(str || '').trim());
+  }
+
+  function normalizeHex(str, fallback) {
+    var s = String(str || '').trim();
+    if (!isHexColor(s)) return fallback || '#8C7E75';
+    var h = s.slice(1);
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    return '#' + h.toUpperCase();
+  }
+
+  function hexLuminance(hex) {
+    var h = normalizeHex(hex, '#FAF7F2').slice(1);
+    var r = parseInt(h.slice(0, 2), 16) / 255;
+    var g = parseInt(h.slice(2, 4), 16) / 255;
+    var b = parseInt(h.slice(4, 6), 16) / 255;
+    return 0.299 * r + 0.587 * g + 0.114 * b;
+  }
+
+  function shadeHex(hex, delta) {
+    var h = normalizeHex(hex, '#8C7E75').slice(1);
+    var clamp = function (v) { return Math.max(0, Math.min(255, v)); };
+    var r = clamp(parseInt(h.slice(0, 2), 16) + delta);
+    var g = clamp(parseInt(h.slice(2, 4), 16) + delta);
+    var b = clamp(parseInt(h.slice(4, 6), 16) + delta);
+    return '#' + [r, g, b].map(function (n) { return n.toString(16).padStart(2, '0'); }).join('').toUpperCase();
+  }
+
   function hexToSoftBg(hex, alpha) {
     var a = alpha != null ? alpha : 0.16;
     var h = String(hex || '#8C7E75').replace('#', '');
@@ -45,6 +74,10 @@
     }
     st.schemaVersion = SCHEMA_VERSION;
     if (typeof st.currency !== 'string') st.currency = '';
+    if (!st.theme || typeof st.theme !== 'object') st.theme = clone(def.THEME);
+    Object.keys(def.THEME).forEach(function (tk) {
+      if (!isHexColor(st.theme[tk])) st.theme[tk] = def.THEME[tk];
+    });
     if (!st.labels || typeof st.labels !== 'object') st.labels = {};
     Object.keys(def.LABELS).forEach(function (k) {
       if (typeof st.labels[k] !== 'string') st.labels[k] = def.LABELS[k];
@@ -61,6 +94,16 @@
     Object.keys(def.LISTS).forEach(function (lk) {
       if (!Array.isArray(st.lists[lk]) || !st.lists[lk].length) {
         st.lists[lk] = clone(def.LISTS[lk]);
+      } else {
+        var defList = def.LISTS[lk];
+        if (defList.some(function (x) { return !!x.color; })) {
+          st.lists[lk].forEach(function (it, idx) {
+            if (!isHexColor(it.color)) {
+              var match = defList.find(function (d) { return d.id === it.id; }) || defList[idx % defList.length];
+              it.color = (match && match.color) ? match.color : '#8C7E75';
+            }
+          });
+        }
       }
     });
     if (!Array.isArray(st.clients) || !st.clients.length) {
@@ -176,9 +219,13 @@
       return '<span class="badge" style="background:' + hexToSoftBg(col, 0.17) + ';color:' + esc(col) + ';">' + esc(label) + '</span>';
     },
 
-    statusBadge: function (st) {
-      var m = this.getListItem('statuses', st);
+    listBadge: function (listName, idOrLabel) {
+      var m = this.getListItem(listName, idOrLabel);
       return this.badgeHtml(m.label, m.color);
+    },
+
+    statusBadge: function (st) {
+      return this.listBadge('statuses', st);
     },
 
     statusBarColor: function (st) {
@@ -214,10 +261,61 @@
       return this.listSelectOptions('statuses', cur);
     },
 
+    isHexColor: isHexColor,
+    shadeHex: shadeHex,
+
+    getTheme: function () {
+      var def = window.SMM_DEFAULTS.THEME;
+      var cur = (this.state && this.state.theme) ? this.state.theme : {};
+      var res = {};
+      Object.keys(def).forEach(function (k) {
+        res[k] = isHexColor(cur[k]) ? normalizeHex(cur[k], def[k]) : def[k];
+      });
+      return res;
+    },
+
+    applyTheme: function () {
+      var t = this.getTheme();
+      var dark = hexLuminance(t.bg) < 0.45;
+      var root = document.documentElement.style;
+      root.setProperty('--bg', t.bg);
+      root.setProperty('--bg-soft', t.bgSoft);
+      root.setProperty('--surface', t.surface);
+      root.setProperty('--surface-tint', t.surfaceTint);
+      root.setProperty('--border', t.border);
+      root.setProperty('--border-strong', shadeHex(t.border, dark ? 22 : -16));
+      root.setProperty('--text', t.text);
+      root.setProperty('--text-muted', t.textMuted);
+      root.setProperty('--text-light', shadeHex(t.textMuted, dark ? -26 : 34));
+      root.setProperty('--espresso', t.primary);
+      root.setProperty('--espresso-hover', shadeHex(t.primary, dark ? 18 : 20));
+      root.setProperty('--btn-primary-text', t.primaryText);
+      root.setProperty('--rose', t.rose);
+      root.setProperty('--rose-soft', hexToSoftBg(t.rose, dark ? 0.24 : 0.19));
+      root.setProperty('--rose-hover', hexToSoftBg(t.rose, dark ? 0.34 : 0.3));
+      root.setProperty('--rose-deep', shadeHex(t.rose, dark ? 28 : -32));
+      root.setProperty('--olive', t.olive);
+      root.setProperty('--olive-soft', hexToSoftBg(t.olive, dark ? 0.24 : 0.19));
+      root.setProperty('--olive-deep', shadeHex(t.olive, dark ? 28 : -48));
+      root.setProperty('--ochre', t.ochre);
+      root.setProperty('--ochre-soft', hexToSoftBg(t.ochre, dark ? 0.24 : 0.2));
+      root.setProperty('--ochre-deep', shadeHex(t.ochre, dark ? 28 : -52));
+      root.setProperty('--danger', t.danger);
+      root.setProperty('--danger-soft', hexToSoftBg(t.danger, dark ? 0.24 : 0.16));
+      root.setProperty('--chart-cur', t.chartCur);
+      root.setProperty('--chart-prev', t.chartPrev);
+    },
+
+    resetTheme: function () {
+      this.state.theme = clone(window.SMM_DEFAULTS.THEME);
+      this.save();
+      this.applyTheme();
+    },
+
     resetDemo: function () {
       if (typeof window.SMM_DEMO !== 'function') return;
       var sec = this.state ? this.state.activeSection : 'home';
-      this.state = ensureStateIntegrity(window.SMM_DEMO(this.state.labels, this.state.lists, this.state.currency));
+      this.state = ensureStateIntegrity(window.SMM_DEMO(this.state.labels, this.state.lists, this.state.currency, this.state.theme));
       this.state.activeSection = sec;
       this.save();
       this.render();
@@ -225,7 +323,7 @@
 
     clearAllData: function () {
       var sec = this.state ? this.state.activeSection : 'home';
-      this.state = ensureStateIntegrity(window.SMM_DEFAULTS.createEmptyState(this.state.labels, this.state.lists, this.state.currency));
+      this.state = ensureStateIntegrity(window.SMM_DEFAULTS.createEmptyState(this.state.labels, this.state.lists, this.state.currency, this.state.theme));
       this.state.activeSection = sec;
       this.save();
       this.render();
@@ -422,14 +520,196 @@
       '</select></label>';
   };
 
+  SMM.ITEM_SWATCHES = [
+    '#C87B87', '#8E9864', '#C79A6B', '#7B8FA1', '#9B7EA8',
+    '#D98574', '#6E9B8B', '#C25E5E', '#5A6D8A', '#8C7E75'
+  ];
+
   SMM.coverStyle = function (cover, fallbackIdx) {
     if (cover && (cover.indexOf('data:') === 0 || cover.indexOf('http') === 0)) {
       return 'background-image:url(\'' + cover.replace(/'/g, '%27') + '\')';
+    }
+    if (cover && isHexColor(cover)) {
+      return 'background:' + normalizeHex(cover);
     }
     var bg = cover && cover.indexOf('gradient') !== -1
       ? cover
       : this.GRADIENTS[(fallbackIdx || 0) % this.GRADIENTS.length];
     return 'background:' + bg;
+  };
+
+  SMM.itemAccentStyle = function (color) {
+    if (!isHexColor(color)) return '';
+    var hex = normalizeHex(color);
+    return 'border-left:4px solid ' + hex + ';background:' + hexToSoftBg(hex, 0.11) + ';';
+  };
+
+  SMM.colorPickerField = function (name, currentColor, opts) {
+    var o = opts || {};
+    var hasCur = isHexColor(currentColor);
+    var cur = hasCur ? normalizeHex(currentColor) : '';
+    var nativeVal = hasCur ? cur : (o.defaultHex || '#C87B87');
+    var autoBtn = o.noAuto ? '' :
+      '<button type="button" class="swatch-auto' + (!hasCur ? ' active' : '') + '" data-swatch-clear="1">' +
+      esc(o.autoLabel || 'Авто') + '</button>';
+    var swatches = this.ITEM_SWATCHES.map(function (hex) {
+      var act = hasCur && cur === hex.toUpperCase();
+      return '<button type="button" class="swatch-btn' + (act ? ' active' : '') + '" data-swatch="' + hex + '" style="background:' + hex + ';" title="' + hex + '"></button>';
+    }).join('');
+    return '<div class="color-picker-row" data-color-picker="1">' +
+      '<input type="hidden" name="' + esc(name) + '" value="' + esc(cur) + '" data-color-hidden="1" />' +
+      autoBtn + swatches +
+      '<input type="color" class="color-input" value="' + esc(nativeVal) + '" data-color-native="1" title="Выбрать любой цвет" />' +
+      '</div>';
+  };
+
+  SMM.bindColorPickers = function (rootEl) {
+    if (!rootEl) return;
+    rootEl.querySelectorAll('[data-color-picker]').forEach(function (row) {
+      var hidden = row.querySelector('[data-color-hidden]');
+      var nativeInp = row.querySelector('[data-color-native]');
+      var autoBtn = row.querySelector('[data-swatch-clear]');
+      var swatchBtns = row.querySelectorAll('[data-swatch]');
+
+      function syncUi(val) {
+        var norm = isHexColor(val) ? normalizeHex(val) : '';
+        if (hidden) hidden.value = norm;
+        if (autoBtn) autoBtn.classList.toggle('active', !norm);
+        if (norm && nativeInp) nativeInp.value = norm;
+        swatchBtns.forEach(function (b) {
+          b.classList.toggle('active', !!norm && b.getAttribute('data-swatch').toUpperCase() === norm);
+        });
+      }
+
+      if (autoBtn) {
+        autoBtn.onclick = function () { syncUi(''); };
+      }
+      swatchBtns.forEach(function (b) {
+        b.onclick = function () { syncUi(b.getAttribute('data-swatch')); };
+      });
+      if (nativeInp) {
+        nativeInp.oninput = function () { syncUi(this.value); };
+        nativeInp.onchange = function () { syncUi(this.value); };
+      }
+    });
+  };
+
+  SMM.renderThemeStudioHtml = function () {
+    var t = this.getTheme();
+    var presets = window.SMM_DEFAULTS.THEME_PRESETS || [];
+    var fields = window.SMM_DEFAULTS.THEME_FIELDS || [];
+    return '<div>' +
+      '<div class="small muted" style="margin-bottom:8px;font-weight:600;">Готовые палитры</div>' +
+      '<div class="theme-presets">' +
+      presets.map(function (p) {
+        return '<button type="button" class="theme-preset-btn" data-theme-preset="' + esc(p.id) + '">' +
+          '<span>' + esc(p.name) + '</span>' +
+          '<span class="theme-dots">' +
+          '<span class="theme-dot" style="background:' + esc(p.theme.bg) + '"></span>' +
+          '<span class="theme-dot" style="background:' + esc(p.theme.surface) + '"></span>' +
+          '<span class="theme-dot" style="background:' + esc(p.theme.primary) + '"></span>' +
+          '<span class="theme-dot" style="background:' + esc(p.theme.rose) + '"></span>' +
+          '</span></button>';
+      }).join('') +
+      '</div>' +
+      '<div class="small muted" style="margin:12px 0 8px;font-weight:600;">Точная настройка каждого элемента</div>' +
+      '<div class="theme-grid">' +
+      fields.map(function (f) {
+        var val = t[f.key] || '#FAF7F2';
+        return '<div class="theme-field">' +
+          '<input type="color" class="color-input" data-theme-key="' + esc(f.key) + '" value="' + esc(val) + '" />' +
+          '<div class="theme-field-info">' +
+          '<span class="theme-field-name">' + esc(f.label) + '</span>' +
+          '<input type="text" class="theme-hex-input" data-theme-hex="' + esc(f.key) + '" value="' + esc(val) + '" maxlength="7" />' +
+          '</div></div>';
+      }).join('') +
+      '</div>' +
+      '<div class="row-between mt-16">' +
+      '<span class="small muted">Цвет карточек, обложек, слайдов, клиентов и статусов также можно менять индивидуально в их формах и в «Настройках».</span>' +
+      '<button type="button" class="btn btn-soft btn-sm" data-theme-reset="1">↺ Сбросить цвета</button>' +
+      '</div></div>';
+  };
+
+  SMM.bindThemeStudio = function (rootEl, opts) {
+    if (!rootEl) return;
+    var self = this;
+    var presets = window.SMM_DEFAULTS.THEME_PRESETS || [];
+
+    function syncInputs() {
+      var cur = self.getTheme();
+      rootEl.querySelectorAll('[data-theme-key]').forEach(function (inp) {
+        var k = inp.getAttribute('data-theme-key');
+        if (cur[k]) inp.value = cur[k];
+      });
+      rootEl.querySelectorAll('[data-theme-hex]').forEach(function (inp) {
+        var k = inp.getAttribute('data-theme-hex');
+        if (cur[k]) inp.value = cur[k];
+      });
+    }
+
+    function maybeRefreshChart() {
+      if (opts && opts.inModal && self.state.activeSection === 'analytics') {
+        var main = document.getElementById('appMain');
+        if (main && typeof self.sections.analytics === 'function') self.sections.analytics(main);
+      }
+    }
+
+    rootEl.querySelectorAll('[data-theme-preset]').forEach(function (btn) {
+      btn.onclick = function () {
+        var pid = btn.getAttribute('data-theme-preset');
+        var found = presets.find(function (p) { return p.id === pid; });
+        if (!found) return;
+        self.state.theme = clone(found.theme);
+        self.save();
+        self.applyTheme();
+        syncInputs();
+        maybeRefreshChart();
+      };
+    });
+
+    rootEl.querySelectorAll('[data-theme-key]').forEach(function (inp) {
+      inp.oninput = function () {
+        var k = inp.getAttribute('data-theme-key');
+        var hex = normalizeHex(inp.value);
+        self.state.theme[k] = hex;
+        var hexInp = rootEl.querySelector('[data-theme-hex="' + k + '"]');
+        if (hexInp) hexInp.value = hex;
+        self.applyTheme();
+        self.save();
+        maybeRefreshChart();
+      };
+    });
+
+    rootEl.querySelectorAll('[data-theme-hex]').forEach(function (inp) {
+      inp.oninput = function () {
+        var k = inp.getAttribute('data-theme-hex');
+        var raw = inp.value.trim();
+        if (raw && raw[0] !== '#') raw = '#' + raw;
+        if (isHexColor(raw)) {
+          var hex = normalizeHex(raw);
+          self.state.theme[k] = hex;
+          var colInp = rootEl.querySelector('[data-theme-key="' + k + '"]');
+          if (colInp) colInp.value = hex;
+          self.applyTheme();
+          self.save();
+          maybeRefreshChart();
+        }
+      };
+    });
+
+    var resetBtn = rootEl.querySelector('[data-theme-reset]');
+    if (resetBtn) {
+      resetBtn.onclick = function () {
+        self.resetTheme();
+        syncInputs();
+        maybeRefreshChart();
+      };
+    }
+  };
+
+  SMM.openThemeModal = function () {
+    this.openModal('🎨 Настройка цветов', this.renderThemeStudioHtml(), { wide: true });
+    this.bindThemeStudio(document.getElementById('modalBody'), { inModal: true });
   };
 
   SMM.readFileAsDataUrl = function (file, cb) {
@@ -489,6 +769,9 @@
       }
       ySel.innerHTML = yOpts.join('');
     }
+
+    var themeBtn = document.getElementById('openThemeBtn');
+    if (themeBtn) themeBtn.innerHTML = this.editable('btnTheme');
 
     var setBtn = document.getElementById('openSettingsBtn');
     setBtn.innerHTML = this.editable('btnSettings');
@@ -662,6 +945,7 @@
 
   SMM.render = function () {
     if (!this.state || !this.state.clients.length) return;
+    this.applyTheme();
     this.renderChrome();
     this.renderClients();
     this.renderNav();
@@ -675,6 +959,7 @@
   SMM.init = function () {
     var self = this;
     this.state = loadState();
+    this.applyTheme();
     this.bindInlineEditing();
 
     document.getElementById('prevMonthBtn').onclick = function () {
@@ -705,6 +990,13 @@
         self.state.year = parseInt(this.value, 10) || new Date().getFullYear();
         self.save();
         self.render();
+      };
+    }
+    var themeBtn = document.getElementById('openThemeBtn');
+    if (themeBtn) {
+      themeBtn.onclick = function (e) {
+        if (e.target.closest('.ed-pen') || e.target.closest('.ed-inline-input')) return;
+        self.openThemeModal();
       };
     }
     document.getElementById('openSettingsBtn').onclick = function (e) {
@@ -781,7 +1073,8 @@
       '<div class="mt-12">' +
       (openTasks.length ? openTasks.map(function (t) {
         var ov = t.due && t.due < todayStr;
-        return '<div class="task-row' + (ov ? ' overdue' : '') + '">' +
+        var rowSt = SMM.itemAccentStyle(t.color);
+        return '<div class="task-row' + (ov ? ' overdue' : '') + '"' + (rowSt ? ' style="' + rowSt + '"' : '') + '>' +
           '<input type="checkbox" class="task-check" data-htask="' + t.id + '" />' +
           '<div class="item-main"><div class="task-text"><strong>' + esc(t.title) + '</strong></div>' +
           '<div class="small muted">' + esc(SMM.t('homeDuePrefix')) + ' ' + SMM.formatShortDate(t.due) +
@@ -794,7 +1087,8 @@
       '<div class="mt-12">' +
       (upcomingPay.length ? upcomingPay.map(function (p) {
         var pm = SMM.getListItem('paymentStatuses', p.status);
-        return '<div class="task-row"><div class="item-main"><strong>' + esc(p.service) + '</strong>' +
+        var paySt = SMM.itemAccentStyle(p.color);
+        return '<div class="task-row"' + (paySt ? ' style="' + paySt + '"' : '') + '><div class="item-main"><strong>' + esc(p.service) + '</strong>' +
           '<div class="small muted">' + esc(SMM.t('homePayDuePrefix')) + ' ' + SMM.formatShortDate(p.dueDate) + '</div></div>' +
           '<div style="text-align:right"><strong>' + esc(SMM.formatMoney(p.amount)) + '</strong>' +
           '<div>' + SMM.badgeHtml(pm.label, pm.color) + '</div></div></div>';

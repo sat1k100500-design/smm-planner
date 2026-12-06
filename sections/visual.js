@@ -21,22 +21,31 @@
       '<input class="input" name="title" required /></div>' +
       '<div class="form-field full"><label class="form-label">' + SMM.editable('visualIdeaFieldCover') + '</label>' +
       '<input type="file" accept="image/*" class="input" id="ideaCoverInput" /></div>' +
+      '<div class="form-field full"><label class="form-label">' + SMM.editable('fieldCoverColor') + '</label>' +
+      SMM.colorPickerField('coverColor', '', { autoLabel: 'Фото / градиент' }) + '</div>' +
+      '<div class="form-field full"><label class="form-label">' + SMM.editable('fieldItemColor') + '</label>' +
+      SMM.colorPickerField('color', '') + '</div>' +
       '<div class="form-field full row-between mt-12">' +
       '<button type="button" class="btn btn-soft" onclick="SMM.closeModal()">' + SMM.esc(SMM.t('btnCancel')) + '</button>' +
       '<button type="submit" class="btn btn-primary">' + SMM.esc(SMM.t('visualIdeaSubmit')) + '</button></div></form>'
     );
+
+    var form = document.getElementById('ideaForm');
+    SMM.bindColorPickers(form);
 
     var uploaded = null;
     document.getElementById('ideaCoverInput').onchange = function (e) {
       if (e.target.files[0]) SMM.readFileAsDataUrl(e.target.files[0], function (u) { uploaded = u; });
     };
 
-    document.getElementById('ideaForm').onsubmit = function (e) {
+    form.onsubmit = function (e) {
       e.preventDefault();
+      var covHex = this.coverColor ? this.coverColor.value : '';
       md.visualIdeas.unshift({
         id: SMM.uid('vi'),
         title: this.title.value.trim(),
-        cover: uploaded || SMM.GRADIENTS[md.visualIdeas.length % SMM.GRADIENTS.length]
+        cover: uploaded || (SMM.isHexColor(covHex) ? covHex : SMM.GRADIENTS[md.visualIdeas.length % SMM.GRADIENTS.length]),
+        color: this.color ? (this.color.value || '') : ''
       });
       SMM.save();
       SMM.closeModal();
@@ -70,7 +79,7 @@
   }
 
   function renderPostTile(p, idx, mk, draggable) {
-    var barColor = SMM.statusBarColor(p.status);
+    var barColor = SMM.isHexColor(p.color) ? p.color : SMM.statusBarColor(p.status);
     return '<div class="ig-card"' + (draggable ? ' draggable="true"' : '') +
       ' data-kind="post" data-idx="' + idx + '" data-pid="' + p.id + '" data-mk="' + mk + '" ' +
       'style="' + SMM.coverStyle(p.cover, idx) + '">' +
@@ -144,11 +153,12 @@
     }
 
     var ideasHtml = md.visualIdeas.map(function (it, idx) {
+      var bar = SMM.isHexColor(it.color) ? it.color : 'var(--rose)';
       return '<div class="ig-card" draggable="true" data-kind="idea" data-idx="' + idx + '" data-iid="' + it.id + '" ' +
         'style="' + SMM.coverStyle(it.cover, idx + 4) + '">' +
         '<button class="ig-date-pill" data-idel="' + it.id + '" style="margin-left:auto;">×</button>' +
         '<div class="ig-caption-overlay" style="font-size:11px;">' + SMM.esc(it.title) + '</div>' +
-        '<span class="ig-status-bar" style="background:var(--rose);"></span>' +
+        '<span class="ig-status-bar" style="background:' + SMM.esc(bar) + ';"></span>' +
         '</div>';
     }).join('');
 
@@ -210,7 +220,7 @@
           if (idea) {
             md.posts.unshift({
               id: SMM.uid('p'), date: SMM.defaultDate(), topic: idea.title,
-              format: defaultFormatId(), status: defaultStatusId(), cover: idea.cover, text: '',
+              format: defaultFormatId(), status: defaultStatusId(), cover: idea.cover, color: idea.color || '', text: '',
               slides: [{ id: SMM.uid('sl'), title: idea.title, body: '', bg: idea.cover, isCover: true }]
             });
             SMM.save(); SMM.render();
@@ -250,7 +260,7 @@
           if (idea) {
             md.posts.splice(targetIdx, 0, {
               id: SMM.uid('p'), date: SMM.defaultDate(), topic: idea.title,
-              format: defaultFormatId(), status: defaultStatusId(), cover: idea.cover, text: '',
+              format: defaultFormatId(), status: defaultStatusId(), cover: idea.cover, color: idea.color || '', text: '',
               slides: [{ id: SMM.uid('sl'), title: idea.title, body: '', bg: idea.cover, isCover: true }]
             });
             SMM.save(); SMM.render();
@@ -278,7 +288,7 @@
       } else if (canDrag && dragPayload && dragPayload.kind === 'post') {
         var post = md.posts.splice(dragPayload.idx, 1)[0];
         if (post) {
-          md.visualIdeas.unshift({ id: SMM.uid('vi'), title: post.topic, cover: post.cover });
+          md.visualIdeas.unshift({ id: SMM.uid('vi'), title: post.topic, cover: post.cover, color: post.color || '' });
           SMM.save(); SMM.render();
         }
       }

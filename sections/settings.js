@@ -136,6 +136,11 @@
       '</div></div>' +
 
       '<div class="settings-stack">' +
+      '<div class="card" id="settingsThemeCard">' +
+      '<h3 class="settings-section-title">🎨 Цвета интерфейса и палитры</h3>' +
+      SMM.renderThemeStudioHtml() +
+      '</div>' +
+
       '<div class="card">' +
       '<h3 class="settings-section-title">Основные настройки и данные</h3>' +
       '<div class="form-grid">' +
@@ -159,13 +164,16 @@
       renderListBlock('statuses', 'Статусы контента', { hasColor: true, hasReady: true }) +
       renderListBlock('paymentStatuses', 'Статусы оплат', { hasColor: true, hasRole: true }) +
       renderListBlock('taskPriorities', 'Приоритеты задач', { hasColor: true }) +
-      renderListBlock('postFormats', 'Форматы постов', {}) +
-      renderListBlock('telegramTypes', 'Типы постов Telegram', {}) +
-      renderListBlock('analyticsMetrics', 'Метрики аналитики', { hasMetric: true }) +
+      renderListBlock('postFormats', 'Форматы постов', { hasColor: true }) +
+      renderListBlock('telegramTypes', 'Типы постов Telegram', { hasColor: true }) +
+      renderListBlock('analyticsMetrics', 'Метрики аналитики', { hasColor: true, hasMetric: true }) +
       '</div>' +
 
       renderLabelsCard() +
       '</div>';
+
+    /* Theme Studio */
+    SMM.bindThemeStudio(document.getElementById('settingsThemeCard'));
 
     /* App Title & Global Currency */
     document.getElementById('setAppTitle').oninput = function () {
@@ -255,16 +263,18 @@
         var ln = btn.getAttribute('data-ladd');
         var list = SMM.state.lists[ln];
         if (!Array.isArray(list)) return;
+        var sw = SMM.ITEM_SWATCHES || ['#C87B87', '#8E9864', '#C79A6B', '#7B8FA1', '#9B7EA8'];
+        var nextCol = sw[list.length % sw.length];
         if (ln === 'statuses') {
-          list.push({ id: SMM.uid('st'), label: 'Новый статус', color: '#8C7E75', isReady: false });
+          list.push({ id: SMM.uid('st'), label: 'Новый статус', color: nextCol, isReady: false });
         } else if (ln === 'paymentStatuses') {
-          list.push({ id: SMM.uid('ps'), label: 'Новый статус', color: '#8C7E75', role: 'other' });
+          list.push({ id: SMM.uid('ps'), label: 'Новый статус', color: nextCol, role: 'other' });
         } else if (ln === 'taskPriorities') {
-          list.push({ id: SMM.uid('pr'), label: 'Новый приоритет', color: '#8C7E75' });
+          list.push({ id: SMM.uid('pr'), label: 'Новый приоритет', color: nextCol });
         } else if (ln === 'analyticsMetrics') {
-          list.push({ id: SMM.uid('m'), label: 'Новая метрика', unit: '', kind: 'number' });
+          list.push({ id: SMM.uid('m'), label: 'Новая метрика', unit: '', kind: 'number', color: nextCol });
         } else {
-          list.push({ id: SMM.uid('it'), label: 'Новый пункт' });
+          list.push({ id: SMM.uid('it'), label: 'Новый пункт', color: nextCol });
         }
         SMM.save();
         SMM.render();

@@ -35,6 +35,7 @@
   }
 
   function buildWeeklySvg(values, prevValues) {
+    var theme = SMM.getTheme();
     var vals = (values && values.length ? values : [0, 0, 0, 0, 0]).slice(0, 5);
     var pvals = (prevValues && prevValues.length ? prevValues : [0, 0, 0, 0, 0]).slice(0, 5);
     var maxVal = Math.max(100, Math.max.apply(null, vals.concat(pvals)));
@@ -46,8 +47,8 @@
     var gridLines = [0, 0.5, 1].map(function (t) {
       var y = padT + plotH * (1 - t);
       var lbl = Math.round(maxVal * t).toLocaleString('ru-RU');
-      return '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="#EAE1D8" stroke-dasharray="3 3" />' +
-        '<text x="' + (padL - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10" fill="#7C6E65">' + lbl + '</text>';
+      return '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="' + SMM.esc(theme.border) + '" stroke-dasharray="3 3" />' +
+        '<text x="' + (padL - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10" fill="' + SMM.esc(theme.textMuted) + '">' + lbl + '</text>';
     }).join('');
 
     var bars = vals.map(function (v, i) {
@@ -56,10 +57,10 @@
       var bw = step * 0.52;
       var y = padT + plotH - h;
       var cx = x + bw / 2;
-      return '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + Math.max(2, h) + '" rx="8" fill="#C87B87" opacity="0.88" />' +
-        '<text x="' + cx + '" y="' + (y - 5) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#342A24">' +
+      return '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + Math.max(2, h) + '" rx="8" fill="' + SMM.esc(theme.chartCur) + '" opacity="0.88" />' +
+        '<text x="' + cx + '" y="' + (y - 5) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + SMM.esc(theme.text) + '">' +
         (v ? v.toLocaleString('ru-RU') : '0') + '</text>' +
-        '<text x="' + cx + '" y="' + (H - 12) + '" text-anchor="middle" font-size="11" fill="#7C6E65">' + wkShort + ' ' + (i + 1) + '</text>';
+        '<text x="' + cx + '" y="' + (H - 12) + '" text-anchor="middle" font-size="11" fill="' + SMM.esc(theme.textMuted) + '">' + wkShort + ' ' + (i + 1) + '</text>';
     }).join('');
 
     var prevPts = pvals.map(function (v, i) {
@@ -69,12 +70,12 @@
     var prevDots = pvals.map(function (v, i) {
       var cx = padL + i * step + step * 0.5;
       var y = padT + plotH - (v / maxVal) * plotH;
-      return '<circle cx="' + cx + '" cy="' + y + '" r="3.5" fill="#8E9864" stroke="#FFF" stroke-width="1.5" />';
+      return '<circle cx="' + cx + '" cy="' + y + '" r="3.5" fill="' + SMM.esc(theme.chartPrev) + '" stroke="' + SMM.esc(theme.surface) + '" stroke-width="1.5" />';
     }).join('');
 
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;" role="img">' +
       gridLines + bars +
-      '<polyline fill="none" stroke="#8E9864" stroke-width="2.2" stroke-dasharray="5 3" points="' + prevPts + '" />' +
+      '<polyline fill="none" stroke="' + SMM.esc(theme.chartPrev) + '" stroke-width="2.2" stroke-dasharray="5 3" points="' + prevPts + '" />' +
       prevDots + '</svg>';
   }
 
@@ -88,11 +89,15 @@
       '<div class="form-field"><label class="form-label">' + SMM.editable('analyticsMetricKindField') + '</label>' +
       '<select class="select" name="kind"><option value="number">' + SMM.esc(SMM.t('analyticsMetricKindNumber')) + '</option>' +
       '<option value="decimal">' + SMM.esc(SMM.t('analyticsMetricKindDecimal')) + '</option></select></div>' +
+      '<div class="form-field full"><label class="form-label">' + SMM.editable('fieldItemColor') + '</label>' +
+      SMM.colorPickerField('color', '#C87B87', { noAuto: true }) + '</div>' +
       '<div class="form-field full row-between mt-12">' +
       '<button type="button" class="btn btn-soft" onclick="SMM.closeModal()">' + SMM.esc(SMM.t('btnCancel')) + '</button>' +
       '<button type="submit" class="btn btn-primary">' + SMM.esc(SMM.t('btnAdd')) + '</button></div></form>'
     );
-    document.getElementById('addMetricForm').onsubmit = function (e) {
+    var form = document.getElementById('addMetricForm');
+    SMM.bindColorPickers(form);
+    form.onsubmit = function (e) {
       e.preventDefault();
       var lbl = this.label.value.trim();
       if (!lbl) return;
@@ -100,7 +105,8 @@
         id: SMM.uid('m'),
         label: lbl,
         unit: this.unit.value.trim(),
-        kind: this.kind.value
+        kind: this.kind.value,
+        color: this.color.value || '#C87B87'
       });
       SMM.save();
       SMM.closeModal();
@@ -183,10 +189,11 @@
       var delBtn = metrics.length > 1
         ? '<button class="btn btn-xs" style="opacity:0.45;" data-mdel="' + SMM.esc(m.id) + '">×</button>'
         : '';
+      var cardSt = SMM.isHexColor(m.color) ? ' style="border-top:3px solid ' + SMM.esc(m.color) + ';"' : '';
       if (m.kind === 'followers') {
         var growth = (an.followersEnd || 0) - (an.followersStart || 0);
         var prevGrowth = pan ? (pan.followersEnd || 0) - (pan.followersStart || 0) : 0;
-        return '<div class="kpi-card"><div class="row-between"><div class="kpi-label">' +
+        return '<div class="kpi-card"' + cardSt + '><div class="row-between"><div class="kpi-label">' +
           SMM.editableListItem('analyticsMetrics', m.id) + '</div>' + delBtn + '</div>' +
           '<div class="kpi-value">' + (an.followersEnd || 0).toLocaleString('ru-RU') + '</div>' +
           '<div class="kpi-meta">' + SMM.esc(SMM.t('analyticsStartPrefix')) + ' ' + (an.followersStart || 0).toLocaleString('ru-RU') +
@@ -195,7 +202,7 @@
       }
       var cur = getVal(an, m);
       var prev = pan ? getVal(pan, m) : 0;
-      return '<div class="kpi-card"><div class="row-between"><div class="kpi-label">' +
+      return '<div class="kpi-card"' + cardSt + '><div class="row-between"><div class="kpi-label">' +
         SMM.editableListItem('analyticsMetrics', m.id) + '</div>' + delBtn + '</div>' +
         '<div class="kpi-value">' + SMM.esc(fmtVal(cur, m)) + '</div>' +
         '<div class="kpi-meta">' + fmtDelta(cur, prev, m) + '</div></div>';
@@ -211,8 +218,8 @@
       '<div class="card">' +
       '<div class="row-between" style="margin-bottom:10px;"><strong>' + SMM.editable('analyticsChartTitle') + '</strong>' +
       '<div class="row-gap small muted">' +
-      '<span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#C87B87;margin-right:4px;"></span>' + SMM.editable('analyticsChartCur') + '</span>' +
-      '<span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#8E9864;margin-right:4px;"></span>' + SMM.editable('analyticsChartPrev') + '</span>' +
+      '<span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--chart-cur);margin-right:4px;"></span>' + SMM.editable('analyticsChartCur') + '</span>' +
+      '<span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--chart-prev);margin-right:4px;"></span>' + SMM.editable('analyticsChartPrev') + '</span>' +
       '</div></div>' +
       buildWeeklySvg(an.weeklyReach, pan ? pan.weeklyReach : null) +
       '</div>' +

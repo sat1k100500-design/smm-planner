@@ -31,18 +31,23 @@
       '<input type="date" class="input" name="invoiceDate" value="' + SMM.esc(p.invoiceDate) + '" /></div>' +
       '<div class="form-field"><label class="form-label">' + SMM.editable('paymentsFieldDue') + '</label>' +
       '<input type="date" class="input" name="dueDate" value="' + SMM.esc(p.dueDate) + '" /></div>' +
+      '<div class="form-field full"><label class="form-label">' + SMM.editable('fieldItemColor') + '</label>' +
+      SMM.colorPickerField('color', p.color) + '</div>' +
       '<div class="form-field full row-between mt-12">' +
       '<button type="button" class="btn btn-soft" onclick="SMM.closeModal()">' + SMM.esc(SMM.t('btnCancel')) + '</button>' +
       '<button type="submit" class="btn btn-primary">' + SMM.esc(SMM.t(isNew ? 'btnAdd' : 'btnSave')) + '</button></div></form>'
     );
 
-    document.getElementById('payForm').onsubmit = function (e) {
+    var form = document.getElementById('payForm');
+    SMM.bindColorPickers(form);
+    form.onsubmit = function (e) {
       e.preventDefault();
       p.service = this.service.value.trim();
       p.amount = Number(this.amount.value) || 0;
       p.status = this.status.value;
       p.invoiceDate = this.invoiceDate.value;
       p.dueDate = this.dueDate.value;
+      p.color = this.color ? (this.color.value || '') : '';
       var dateKey = p.dueDate ? 'dueDate' : 'invoiceDate';
       SMM.upsertMonthItem('payments', p, dateKey, isNew ? null : baseMk);
       SMM.save();
@@ -59,8 +64,11 @@
       list.map(function (p) {
         var meta = SMM.getListItem('paymentStatuses', p.status);
         var isOv = SMM.isPaymentOverdue(p.status);
-        return '<tr class="' + (isOv ? 'row-overdue' : '') + '">' +
-          '<td><strong>' + SMM.esc(p.service) + '</strong></td>' +
+        var hasCol = SMM.isHexColor(p.color);
+        var trSt = hasCol ? ' style="background:' + SMM.hexToSoftBg(p.color, 0.11) + ';"' : '';
+        var tdFirstSt = hasCol ? ' style="border-left:4px solid ' + SMM.esc(p.color) + ';"' : '';
+        return '<tr class="' + (isOv ? 'row-overdue' : '') + '"' + trSt + '>' +
+          '<td' + tdFirstSt + '><strong>' + SMM.esc(p.service) + '</strong></td>' +
           '<td style="white-space:nowrap;"><strong>' + SMM.esc(SMM.formatMoney(p.amount)) + '</strong></td>' +
           '<td>' + SMM.formatShortDate(p.invoiceDate) + '</td>' +
           '<td>' + SMM.formatShortDate(p.dueDate) + '</td>' +
@@ -148,10 +156,10 @@
       '<div class="kpi-value">' + SMM.esc(SMM.formatMoney(total)) + '</div>' +
       '<div class="kpi-meta">' + SMM.editable('paymentsKpiTotalMeta') + ' (' + scopeItems.length + ')</div></div>' +
       '<div class="kpi-card"><div class="kpi-label">' + SMM.editable('paymentsKpiPaid') + '</div>' +
-      '<div class="kpi-value" style="color:#546233;">' + SMM.esc(SMM.formatMoney(paid)) + '</div>' +
+      '<div class="kpi-value" style="color:var(--olive-deep);">' + SMM.esc(SMM.formatMoney(paid)) + '</div>' +
       '<div class="kpi-meta">' + SMM.editable('paymentsKpiPaidMeta') + '</div></div>' +
       '<div class="kpi-card"><div class="kpi-label">' + SMM.editable('paymentsKpiRemain') + '</div>' +
-      '<div class="kpi-value" style="color:#A75E6A;">' + SMM.esc(SMM.formatMoney(remaining)) + '</div>' +
+      '<div class="kpi-value" style="color:var(--rose-deep);">' + SMM.esc(SMM.formatMoney(remaining)) + '</div>' +
       '<div class="kpi-meta">' + SMM.editable('paymentsKpiRemainMeta') + '</div></div>' +
       '</div>' +
       bodyHtml;

@@ -40,6 +40,7 @@
       slides: []
     };
 
+    var initCoverHex = SMM.isHexColor(p.cover) ? p.cover : '';
     SMM.openModal(SMM.editable(isNew ? 'postsModalNew' : 'postsModalEdit'),
       '<form id="postEditForm" class="form-grid">' +
       '<div class="form-field"><label class="form-label">' + SMM.editable('postsFieldDate') + '</label>' +
@@ -52,6 +53,10 @@
       '<select class="select" name="status">' + SMM.statusSelectOptions(p.status) + '</select></div>' +
       '<div class="form-field"><label class="form-label">' + SMM.editable('postsFieldCover') + '</label>' +
       '<input type="file" accept="image/*" class="input" id="postCoverFile" /></div>' +
+      '<div class="form-field full"><label class="form-label">' + SMM.editable('fieldCoverColor') + '</label>' +
+      SMM.colorPickerField('coverColor', initCoverHex, { autoLabel: 'Фото / градиент' }) + '</div>' +
+      '<div class="form-field full"><label class="form-label">' + SMM.editable('fieldItemColor') + '</label>' +
+      SMM.colorPickerField('color', p.color) + '</div>' +
       '<div class="form-field full"><label class="form-label">' + SMM.editable('postsFieldText') + '</label>' +
       '<textarea class="textarea" name="text" rows="4">' + SMM.esc(p.text) + '</textarea></div>' +
       '<div class="form-field full row-between mt-12">' +
@@ -59,22 +64,37 @@
       '<button type="submit" class="btn btn-primary">' + SMM.esc(SMM.t(isNew ? 'postsSubmitNew' : 'btnSave')) + '</button></div></form>'
     );
 
+    var form = document.getElementById('postEditForm');
+    SMM.bindColorPickers(form);
+
     var uploadedCover = null;
     document.getElementById('postCoverFile').onchange = function (e) {
       var f = e.target.files[0];
       if (f) SMM.readFileAsDataUrl(f, function (url) { uploadedCover = url; });
     };
 
-    document.getElementById('postEditForm').onsubmit = function (e) {
+    form.onsubmit = function (e) {
       e.preventDefault();
       p.date = this.date.value;
       p.format = this.format.value;
       p.topic = this.topic.value.trim();
       p.status = this.status.value;
       p.text = this.text.value.trim();
+      p.color = this.color ? (this.color.value || '') : '';
+      var covHex = this.coverColor ? this.coverColor.value : '';
       if (uploadedCover) {
         p.cover = uploadedCover;
-        if (p.slides && p.slides[0]) p.slides[0].bg = uploadedCover;
+        var covSl = (p.slides || []).find(function (s) { return s.isCover; }) || (p.slides || [])[0];
+        if (covSl) covSl.bg = uploadedCover;
+      } else if (SMM.isHexColor(covHex)) {
+        p.cover = covHex;
+        var covSl2 = (p.slides || []).find(function (s) { return s.isCover; }) || (p.slides || [])[0];
+        if (covSl2) covSl2.bg = covHex;
+      } else if (initCoverHex && !covHex) {
+        var fallbackG = SMM.GRADIENTS[md.posts.length % SMM.GRADIENTS.length];
+        p.cover = fallbackG;
+        var covSl3 = (p.slides || []).find(function (s) { return s.isCover; }) || (p.slides || [])[0];
+        if (covSl3) covSl3.bg = fallbackG;
       }
       if (isNew) ensureSlides(p);
       SMM.upsertMonthItem('posts', p, 'date', isNew ? null : baseMk);
@@ -86,14 +106,14 @@
 
   function renderPostCard(p, mk, idx) {
     var slidesCount = (p.slides || []).length || 1;
-    var fmtLabel = SMM.getListLabel('postFormats', p.format);
-    return '<div class="content-item is-post">' +
+    var accSt = SMM.itemAccentStyle(p.color);
+    return '<div class="content-item is-post"' + (accSt ? ' style="' + accSt + '"' : '') + '>' +
       '<div class="thumb-45" style="' + SMM.coverStyle(p.cover, idx) + '"></div>' +
       '<div class="item-main">' +
       '<div class="item-top">' +
       '<span class="badge badge-post">' + SMM.esc(SMM.t('postsTypePost')) + '</span>' +
       '<span class="badge st-idea">' + SMM.formatShortDate(p.date) + '</span>' +
-      '<span class="badge st-idea">' + SMM.esc(fmtLabel) + '</span>' +
+      SMM.listBadge('postFormats', p.format) +
       SMM.statusBadge(p.status) + '</div>' +
       '<h4 class="item-title">' + SMM.esc(p.topic) + '</h4>' +
       '<p class="item-desc">' + SMM.esc(p.text || SMM.t('emptyNoDesc')) + '</p>' +
@@ -105,7 +125,8 @@
   }
 
   function renderReelCard(r, mk, idx) {
-    return '<div class="content-item is-reel">' +
+    var accSt = SMM.itemAccentStyle(r.color);
+    return '<div class="content-item is-reel"' + (accSt ? ' style="' + accSt + '"' : '') + '>' +
       '<div class="thumb-45" style="' + SMM.coverStyle(r.cover, idx + 2) + '"></div>' +
       '<div class="item-main">' +
       '<div class="item-top">' +
@@ -411,6 +432,7 @@
 
         '<div class="slides-grid">' +
         slides.map(function (sl, i) {
+          var slHex = SMM.isHexColor(sl.bg) ? sl.bg : '#E9D9CC';
           return '<div class="slide-card" data-sidx="' + i + '">' +
             '<div class="slide-visual" style="' + SMM.coverStyle(sl.bg, i) + '">' +
             '<span class="slide-num">' + (i + 1) + '</span>' +
@@ -422,6 +444,9 @@
             '<button class="slide-act-btn" data-act="right">→</button>' +
             '<label class="slide-act-btn" style="cursor:pointer;">' + SMM.esc(SMM.t('carouselPhotoBtn')) +
             '<input type="file" accept="image/*" data-act="photo" style="display:none;" /></label>' +
+            '<label class="slide-act-btn slide-color-label" title="' + SMM.esc(SMM.t('fieldCoverColor')) + '">' +
+            '<span>' + SMM.esc(SMM.t('carouselColorBtn')) + '</span>' +
+            '<input type="color" data-act="color" value="' + SMM.esc(slHex) + '" /></label>' +
             '<button class="slide-act-btn' + (sl.isCover ? ' active-cover' : '') + '" data-act="cover">' + SMM.esc(SMM.t('carouselCoverBtn')) + '</button>' +
             '<button class="slide-act-btn" data-act="del">×</button>' +
             '</div>' +
@@ -482,6 +507,20 @@
                 renderEditor();
                 SMM.render();
               });
+            };
+          } else if (act === 'color') {
+            el.oninput = function () {
+              slides[idx].bg = el.value;
+              var vis = card.querySelector('.slide-visual');
+              if (vis) {
+                vis.style.backgroundImage = '';
+                vis.style.background = el.value;
+              }
+              SMM._syncPostCover(post);
+              SMM.save();
+            };
+            el.onchange = function () {
+              SMM.render();
             };
           } else {
             el.onclick = function () {

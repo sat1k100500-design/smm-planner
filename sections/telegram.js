@@ -26,17 +26,22 @@
       SMM.esc(tg.title) + '</textarea></div>' +
       '<div class="form-field full"><label class="form-label">' + SMM.editable('telegramFieldStatus') + '</label>' +
       '<select class="select" name="status">' + SMM.statusSelectOptions(tg.status) + '</select></div>' +
+      '<div class="form-field full"><label class="form-label">' + SMM.editable('fieldItemColor') + '</label>' +
+      SMM.colorPickerField('color', tg.color) + '</div>' +
       '<div class="form-field full row-between mt-12">' +
       '<button type="button" class="btn btn-soft" onclick="SMM.closeModal()">' + SMM.esc(SMM.t('btnCancel')) + '</button>' +
       '<button type="submit" class="btn btn-primary">' + SMM.esc(SMM.t(isNew ? 'btnAdd' : 'btnSave')) + '</button></div></form>'
     );
 
-    document.getElementById('tgForm').onsubmit = function (e) {
+    var form = document.getElementById('tgForm');
+    SMM.bindColorPickers(form);
+    form.onsubmit = function (e) {
       e.preventDefault();
       tg.date = this.date.value;
       tg.type = this.type.value;
       tg.title = this.title.value.trim();
       tg.status = this.status.value;
+      tg.color = this.color ? (this.color.value || '') : '';
       SMM.upsertMonthItem('telegram', tg, 'date', isNew ? null : baseMk);
       SMM.save();
       SMM.closeModal();
@@ -49,10 +54,13 @@
       '<thead><tr><th>' + SMM.editable('telegramColDate') + '</th><th>' + SMM.editable('telegramColPost') + '</th>' +
       '<th>' + SMM.editable('telegramColType') + '</th><th>' + SMM.editable('telegramColStatus') + '</th><th></th></tr></thead><tbody>' +
       list.map(function (tg) {
-        return '<tr>' +
-          '<td><strong>' + SMM.formatShortDate(tg.date) + '</strong></td>' +
+        var hasCol = SMM.isHexColor(tg.color);
+        var trSt = hasCol ? ' style="background:' + SMM.hexToSoftBg(tg.color, 0.11) + ';"' : '';
+        var tdFirstSt = hasCol ? ' style="border-left:4px solid ' + SMM.esc(tg.color) + ';"' : '';
+        return '<tr' + trSt + '>' +
+          '<td' + tdFirstSt + '><strong>' + SMM.formatShortDate(tg.date) + '</strong></td>' +
           '<td style="max-width:460px;">' + SMM.esc(tg.title) + '</td>' +
-          '<td><span class="badge st-idea">' + SMM.esc(SMM.getListLabel('telegramTypes', tg.type)) + '</span></td>' +
+          '<td>' + SMM.listBadge('telegramTypes', tg.type) + '</td>' +
           '<td>' + SMM.statusBadge(tg.status) + '</td>' +
           '<td style="white-space:nowrap;">' +
           '<button class="btn btn-soft btn-xs" data-tgedit="' + tg.id + '" data-mk="' + mk + '">' + SMM.esc(SMM.t('btnEditShort')) + '</button> ' +

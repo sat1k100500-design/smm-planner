@@ -23,16 +23,21 @@
       '<input type="date" class="input" name="due" value="' + SMM.esc(t.due) + '" /></div>' +
       '<div class="form-field"><label class="form-label">' + SMM.editable('tasksFieldPriority') + '</label>' +
       '<select class="select" name="priority">' + SMM.listSelectOptions('taskPriorities', t.priority) + '</select></div>' +
+      '<div class="form-field full"><label class="form-label">' + SMM.editable('fieldItemColor') + '</label>' +
+      SMM.colorPickerField('color', t.color) + '</div>' +
       '<div class="form-field full row-between mt-12">' +
       '<button type="button" class="btn btn-soft" onclick="SMM.closeModal()">' + SMM.esc(SMM.t('btnCancel')) + '</button>' +
       '<button type="submit" class="btn btn-primary">' + SMM.esc(SMM.t(isNew ? 'btnAdd' : 'btnSave')) + '</button></div></form>'
     );
 
-    document.getElementById('taskForm').onsubmit = function (e) {
+    var form = document.getElementById('taskForm');
+    SMM.bindColorPickers(form);
+    form.onsubmit = function (e) {
       e.preventDefault();
       t.title = this.title.value.trim();
       t.due = this.due.value;
       t.priority = this.priority.value;
+      t.color = this.color ? (this.color.value || '') : '';
       SMM.upsertMonthItem('tasks', t, 'due', isNew ? null : baseMk);
       SMM.save();
       SMM.closeModal();
@@ -56,7 +61,8 @@
   function renderTaskRow(t, mk, todayStr) {
     var ov = !t.done && t.due && t.due < todayStr;
     var pm = SMM.getListItem('taskPriorities', t.priority);
-    return '<div class="task-row' + (ov ? ' overdue' : '') + (t.done ? ' done' : '') + '">' +
+    var accSt = SMM.itemAccentStyle(t.color);
+    return '<div class="task-row' + (ov ? ' overdue' : '') + (t.done ? ' done' : '') + '"' + (accSt ? ' style="' + accSt + '"' : '') + '>' +
       '<input type="checkbox" class="task-check" data-tchk="' + t.id + '" data-mk="' + mk + '"' + (t.done ? ' checked' : '') + ' />' +
       '<div class="item-main">' +
       '<div class="row-gap" style="margin-bottom:4px;">' +

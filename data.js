@@ -28,7 +28,11 @@
     monthOpenBtn: 'Открыть месяц →',
     monthEmpty: 'Записей пока нет',
     pcsSuffix: 'шт.',
+    btnTheme: '🎨 Цвета',
     btnSettings: '⚙ Настройки',
+    fieldItemColor: 'Цвет карточки',
+    fieldCoverColor: 'Цвет фона обложки',
+    carouselColorBtn: 'цвет',
     btnSave: 'Сохранить',
     btnCancel: 'Отмена',
     btnAdd: 'Добавить',
@@ -265,6 +269,105 @@
     analyticsMetricKindDecimal: 'Дробное (напр. 5.2)'
   };
 
+  var DEFAULT_THEME = {
+    bg: '#FAF7F2',
+    bgSoft: '#F3ECE5',
+    surface: '#FFFFFF',
+    surfaceTint: '#FBF9F6',
+    border: '#EAE1D8',
+    text: '#342A24',
+    textMuted: '#7C6E65',
+    primary: '#382E28',
+    primaryText: '#FFFDF9',
+    rose: '#C87B87',
+    olive: '#8E9864',
+    ochre: '#C79A6B',
+    danger: '#C25E5E',
+    chartCur: '#C87B87',
+    chartPrev: '#8E9864'
+  };
+
+  var THEME_FIELDS = [
+    { key: 'bg', label: 'Фон страницы' },
+    { key: 'bgSoft', label: 'Фон панелей и меню' },
+    { key: 'surface', label: 'Фон карточек' },
+    { key: 'surfaceTint', label: 'Фон полей и блоков' },
+    { key: 'border', label: 'Границы и линии' },
+    { key: 'text', label: 'Основной текст' },
+    { key: 'textMuted', label: 'Вторичный текст' },
+    { key: 'primary', label: 'Главные кнопки' },
+    { key: 'primaryText', label: 'Текст на кнопках' },
+    { key: 'rose', label: 'Акцент 1 (Reels / кнопки)' },
+    { key: 'olive', label: 'Акцент 2 (Посты / рост)' },
+    { key: 'ochre', label: 'Акцент 3 (Ожидание)' },
+    { key: 'danger', label: 'Удаление / просрочка' },
+    { key: 'chartCur', label: 'График: текущий мес.' },
+    { key: 'chartPrev', label: 'График: прошлый мес.' }
+  ];
+
+  var THEME_PRESETS = [
+    {
+      id: 'cream-rose',
+      name: 'Крем и роза',
+      theme: DEFAULT_THEME
+    },
+    {
+      id: 'matcha',
+      name: 'Матча и сливки',
+      theme: {
+        bg: '#F6F8F2', bgSoft: '#EBF0E2', surface: '#FFFFFF', surfaceTint: '#F9FBF6',
+        border: '#DCE3D0', text: '#263022', textMuted: '#65735D',
+        primary: '#36472E', primaryText: '#FAFCF7',
+        rose: '#7B9B6B', olive: '#5A7D4C', ochre: '#C49A5E', danger: '#C45C5C',
+        chartCur: '#7B9B6B', chartPrev: '#B5C49E'
+      }
+    },
+    {
+      id: 'lavender',
+      name: 'Пыльная лаванда',
+      theme: {
+        bg: '#F8F6FA', bgSoft: '#EFEAF4', surface: '#FFFFFF', surfaceTint: '#FBF9FD',
+        border: '#E2D9EB', text: '#2F2738', textMuted: '#726680',
+        primary: '#463759', primaryText: '#FCF9FF',
+        rose: '#9E7BB5', olive: '#7A9687', ochre: '#C79B74', danger: '#C85E70',
+        chartCur: '#9E7BB5', chartPrev: '#7A9687'
+      }
+    },
+    {
+      id: 'cappuccino',
+      name: 'Капучино',
+      theme: {
+        bg: '#F7F2EC', bgSoft: '#ECE3D8', surface: '#FFFDFB', surfaceTint: '#FAF5EE',
+        border: '#DFD2C3', text: '#352820', textMuted: '#7D6A5B',
+        primary: '#4E392C', primaryText: '#FFFBF6',
+        rose: '#B87B5A', olive: '#7D8B64', ochre: '#C9965B', danger: '#B85454',
+        chartCur: '#B87B5A', chartPrev: '#7D8B64'
+      }
+    },
+    {
+      id: 'peach',
+      name: 'Нежный персик',
+      theme: {
+        bg: '#FDF7F4', bgSoft: '#F8EAE3', surface: '#FFFFFF', surfaceTint: '#FFF9F6',
+        border: '#EEDAD0', text: '#3B2924', textMuted: '#866C63',
+        primary: '#593730', primaryText: '#FFFBF9',
+        rose: '#D98574', olive: '#8A9A6B', ochre: '#D6A15C', danger: '#C95959',
+        chartCur: '#D98574', chartPrev: '#8A9A6B'
+      }
+    },
+    {
+      id: 'espresso-dark',
+      name: 'Тёмный эспрессо',
+      theme: {
+        bg: '#1C1816', bgSoft: '#26211E', surface: '#2D2724', surfaceTint: '#241F1C',
+        border: '#3F3631', text: '#F4ECE4', textMuted: '#B3A498',
+        primary: '#D48C97', primaryText: '#1E1614',
+        rose: '#D48C97', olive: '#A2B078', ochre: '#D6AA7A', danger: '#E07575',
+        chartCur: '#D48C97', chartPrev: '#A2B078'
+      }
+    }
+  ];
+
   var DEFAULT_LISTS = {
     statuses: [
       { id: 'idea', label: 'Идея', color: '#8C7E75', isReady: false },
@@ -273,18 +376,18 @@
       { id: 'published', label: 'Опубликовано', color: '#8E9864', isReady: true }
     ],
     postFormats: [
-      { id: 'carousel', label: 'Карусель' },
-      { id: 'photo', label: 'Фото-пост' },
-      { id: 'article', label: 'Статья / Лонгрид' },
-      { id: 'collage', label: 'Коллаж' }
+      { id: 'carousel', label: 'Карусель', color: '#C87B87' },
+      { id: 'photo', label: 'Фото-пост', color: '#8E9864' },
+      { id: 'article', label: 'Статья / Лонгрид', color: '#7B8FA1' },
+      { id: 'collage', label: 'Коллаж', color: '#C79A6B' }
     ],
     telegramTypes: [
-      { id: 'value', label: 'Польза' },
-      { id: 'sales', label: 'Продающий' },
-      { id: 'personal', label: 'Личный / кружок' },
-      { id: 'audio', label: 'Подкаст / голосовое' },
-      { id: 'poll', label: 'Опрос / вовлечение' },
-      { id: 'announce', label: 'Анонс' }
+      { id: 'value', label: 'Польза', color: '#8E9864' },
+      { id: 'sales', label: 'Продающий', color: '#C87B87' },
+      { id: 'personal', label: 'Личный / кружок', color: '#9B7EA8' },
+      { id: 'audio', label: 'Подкаст / голосовое', color: '#7B8FA1' },
+      { id: 'poll', label: 'Опрос / вовлечение', color: '#C79A6B' },
+      { id: 'announce', label: 'Анонс', color: '#A75E6A' }
     ],
     taskPriorities: [
       { id: 'high', label: 'Высокий', color: '#C25E5E' },
@@ -297,16 +400,16 @@
       { id: 'overdue', label: 'Просрочено', color: '#C25E5E', role: 'overdue' }
     ],
     analyticsMetrics: [
-      { id: 'followers', label: 'Подписчики (начало → конец)', unit: '', kind: 'followers' },
-      { id: 'reach', label: 'Охват за месяц', unit: '', kind: 'number' },
-      { id: 'er', label: 'Вовлечённость (ER)', unit: '%', kind: 'decimal' },
-      { id: 'saves', label: 'Сохранения', unit: '', kind: 'number' },
-      { id: 'shares', label: 'Репосты', unit: '', kind: 'number' }
+      { id: 'followers', label: 'Подписчики (начало → конец)', unit: '', kind: 'followers', color: '#C87B87' },
+      { id: 'reach', label: 'Охват за месяц', unit: '', kind: 'number', color: '#8E9864' },
+      { id: 'er', label: 'Вовлечённость (ER)', unit: '%', kind: 'decimal', color: '#C79A6B' },
+      { id: 'saves', label: 'Сохранения', unit: '', kind: 'number', color: '#7B8FA1' },
+      { id: 'shares', label: 'Репосты', unit: '', kind: 'number', color: '#9B7EA8' }
     ]
   };
 
   var LABEL_GROUPS = [
-    { id: 'general', title: 'Шапка, кнопки и общие подписи', keys: ['appTitle', 'appSubtitle', 'weekPrefix', 'weekShort', 'allWeeks', 'allMonths', 'sortLabel', 'sortDateAsc', 'sortDateDesc', 'sortMonthAsc', 'sortMonthDesc', 'sortManual', 'monthOpenBtn', 'monthEmpty', 'pcsSuffix', 'btnSettings', 'btnSave', 'btnCancel', 'btnAdd', 'btnEdit', 'btnEditShort', 'btnDelete', 'btnConfirmDelete', 'confirmDeleteTitle', 'confirmDeleteText', 'modalDefaultTitle', 'emptyNoDesc', 'clientAddBtn', 'clientModalTitle', 'clientModalNew', 'clientFieldName', 'clientFieldNiche', 'clientFieldColor', 'clientFieldCurrency'] },
+    { id: 'general', title: 'Шапка, кнопки и общие подписи', keys: ['appTitle', 'appSubtitle', 'weekPrefix', 'weekShort', 'allWeeks', 'allMonths', 'sortLabel', 'sortDateAsc', 'sortDateDesc', 'sortMonthAsc', 'sortMonthDesc', 'sortManual', 'monthOpenBtn', 'monthEmpty', 'pcsSuffix', 'btnTheme', 'btnSettings', 'fieldItemColor', 'fieldCoverColor', 'carouselColorBtn', 'btnSave', 'btnCancel', 'btnAdd', 'btnEdit', 'btnEditShort', 'btnDelete', 'btnConfirmDelete', 'confirmDeleteTitle', 'confirmDeleteText', 'modalDefaultTitle', 'emptyNoDesc', 'clientAddBtn', 'clientModalTitle', 'clientModalNew', 'clientFieldName', 'clientFieldNiche', 'clientFieldColor', 'clientFieldCurrency'] },
     { id: 'nav', title: 'Названия разделов', keys: ['nav_home', 'nav_visual', 'nav_posts', 'nav_stories', 'nav_tasks', 'nav_threads', 'nav_telegram', 'nav_payments', 'nav_analytics', 'nav_settings'] },
     { id: 'home', title: 'Главная (сводка)', keys: ['homeTitle', 'homeWeeksUnit', 'homeQuickBtn', 'homeKpiPosts', 'homeKpiReels', 'homeKpiStories', 'homeKpiMetaReady', 'homeKpiPayments', 'homeKpiPaidPrefix', 'homeTasksTitle', 'homeTasksAllBtn', 'homeTasksEmpty', 'homePaymentsTitle', 'homePaymentsAllBtn', 'homePaymentsEmpty', 'homeWeeksTitle', 'homeWeeksHint', 'homePostsShort', 'homeReelsShort', 'homeDuePrefix', 'homePayDuePrefix', 'homeOverdueTag'] },
     { id: 'visual', title: 'Визуал', keys: ['visualTitle', 'visualSub', 'visualScaleLabel', 'visualUploadBtn', 'visualAddIdeaBtn', 'visualDropzone', 'visualFeedEmpty', 'visualIdeasTitle', 'visualIdeasAddBtn', 'visualIdeasHint', 'visualIdeasEmpty', 'visualIdeaModalTitle', 'visualIdeaFieldTitle', 'visualIdeaFieldCover', 'visualIdeaSubmit'] },
@@ -342,7 +445,7 @@
     ];
   }
 
-  function createEmptyState(keepLabels, keepLists, keepCurrency) {
+  function createEmptyState(keepLabels, keepLists, keepCurrency, keepTheme) {
     var now = new Date();
     return {
       schemaVersion: 2,
@@ -351,6 +454,7 @@
       year: now.getFullYear(),
       month: now.getMonth(),
       currency: typeof keepCurrency === 'string' ? keepCurrency : '',
+      theme: keepTheme ? clone(keepTheme) : clone(DEFAULT_THEME),
       labels: keepLabels ? clone(keepLabels) : clone(DEFAULT_LABELS),
       lists: keepLists ? clone(keepLists) : clone(DEFAULT_LISTS),
       clients: defaultClientsEmpty()
@@ -485,6 +589,9 @@
 
   window.SMM_DEFAULTS = {
     GRADIENTS: G,
+    THEME: DEFAULT_THEME,
+    THEME_FIELDS: THEME_FIELDS,
+    THEME_PRESETS: THEME_PRESETS,
     LABELS: DEFAULT_LABELS,
     LISTS: DEFAULT_LISTS,
     LABEL_GROUPS: LABEL_GROUPS,
@@ -492,8 +599,8 @@
     createEmptyState: createEmptyState
   };
 
-  window.SMM_DEMO = function (keepLabels, keepLists, keepCurrency) {
-    var st = createEmptyState(keepLabels, keepLists, keepCurrency);
+  window.SMM_DEMO = function (keepLabels, keepLists, keepCurrency, keepTheme) {
+    var st = createEmptyState(keepLabels, keepLists, keepCurrency, keepTheme);
     var mk = st.year + '-' + String(st.month + 1).padStart(2, '0');
     var prev = new Date(st.year, st.month - 1, 1);
     var pmk = prev.getFullYear() + '-' + String(prev.getMonth() + 1).padStart(2, '0');

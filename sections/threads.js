@@ -19,6 +19,8 @@
       '<input type="date" class="input" name="date" value="' + SMM.esc(th.date) + '" required /></div>' +
       '<div class="form-field"><label class="form-label">' + SMM.editable('threadsFieldStatus') + '</label>' +
       '<select class="select" name="status">' + SMM.statusSelectOptions(th.status) + '</select></div>' +
+      '<div class="form-field full"><label class="form-label">' + SMM.editable('fieldItemColor') + '</label>' +
+      SMM.colorPickerField('color', th.color) + '</div>' +
       '<div class="form-field full"><label class="form-label">' + SMM.editable('threadsFieldText') + '</label>' +
       '<textarea class="textarea" name="text" id="thTextArea" rows="5" maxlength="500" required>' +
       SMM.esc(th.text) + '</textarea>' +
@@ -28,14 +30,17 @@
       '<button type="submit" class="btn btn-primary">' + SMM.esc(SMM.t(isNew ? 'btnAdd' : 'btnSave')) + '</button></div></form>'
     );
 
+    var form = document.getElementById('threadForm');
+    SMM.bindColorPickers(form);
     var ta = document.getElementById('thTextArea');
     var cnt = document.getElementById('thCharCount');
     ta.oninput = function () { cnt.textContent = ta.value.length + ' / 500'; };
 
-    document.getElementById('threadForm').onsubmit = function (e) {
+    form.onsubmit = function (e) {
       e.preventDefault();
       th.date = this.date.value;
       th.status = this.status.value;
+      th.color = this.color ? (this.color.value || '') : '';
       th.text = this.text.value.trim();
       SMM.upsertMonthItem('threads', th, 'date', isNew ? null : baseMk);
       SMM.save();
@@ -45,7 +50,8 @@
   }
 
   function renderThreadCard(th, mk) {
-    return '<div class="card">' +
+    var accSt = SMM.itemAccentStyle(th.color);
+    return '<div class="card"' + (accSt ? ' style="' + accSt + '"' : '') + '>' +
       '<div class="row-between" style="margin-bottom:10px;">' +
       '<span class="badge st-idea">' + SMM.formatShortDate(th.date) + '</span>' +
       SMM.statusBadge(th.status) + '</div>' +

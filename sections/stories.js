@@ -24,6 +24,8 @@
       '<input type="date" class="input" name="date" value="' + SMM.esc(s.date) + '" required /></div>' +
       '<div class="form-field"><label class="form-label">' + SMM.editable('storiesFieldStatus') + '</label>' +
       '<select class="select" name="status">' + SMM.statusSelectOptions(s.status) + '</select></div>' +
+      '<div class="form-field full"><label class="form-label">' + SMM.editable('fieldItemColor') + '</label>' +
+      SMM.colorPickerField('color', s.color) + '</div>' +
       '<div class="form-field full"><label class="form-label">' + SMM.editable('storiesFieldSeries') + '</label>' +
       '<textarea class="textarea" name="series" rows="4" required>' +
       SMM.esc(s.series) + '</textarea></div>' +
@@ -32,10 +34,13 @@
       '<button type="submit" class="btn btn-primary">' + SMM.esc(SMM.t(isNew ? 'btnAdd' : 'btnSave')) + '</button></div></form>'
     );
 
-    document.getElementById('storyForm').onsubmit = function (e) {
+    var form = document.getElementById('storyForm');
+    SMM.bindColorPickers(form);
+    form.onsubmit = function (e) {
       e.preventDefault();
       s.date = this.date.value;
       s.status = this.status.value;
+      s.color = this.color ? (this.color.value || '') : '';
       s.series = this.series.value.trim();
       SMM.upsertMonthItem('stories', s, 'date', isNew ? null : baseMk);
       SMM.save();
@@ -76,7 +81,7 @@
           '<button class="btn btn-soft btn-xs" data-jump-mk="' + m.mk + '">' + SMM.esc(SMM.t('monthOpenBtn')) + '</button>' +
           '</div></div>' +
           (list.length ? '<div class="grid-3">' + list.map(function (s) {
-            return '<div class="card" style="padding:14px;">' +
+            return '<div class="card" style="padding:14px;' + SMM.itemAccentStyle(s.color) + '">' +
               '<div class="row-between" style="margin-bottom:8px;">' +
               '<span class="badge st-idea">' + SMM.formatShortDate(s.date) + '</span>' +
               SMM.statusBadge(s.status) + '</div>' +
@@ -111,7 +116,8 @@
           String(SMM.state.month + 1).padStart(2, '0') + '</span>' +
           '<button class="btn btn-soft btn-xs" data-sadd="' + iso + '">+</button></div>' +
           (dayStories.length ? dayStories.map(function (s) {
-            return '<div class="story-card">' +
+            var stStyle = SMM.itemAccentStyle(s.color);
+            return '<div class="story-card"' + (stStyle ? ' style="' + stStyle + '"' : '') + '>' +
               '<div style="margin-bottom:6px;">' + SMM.statusBadge(s.status) + '</div>' +
               '<div style="margin-bottom:8px;line-height:1.4;">' + SMM.esc(s.series) + '</div>' +
               '<div class="row-gap">' +
