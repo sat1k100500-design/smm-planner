@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{content} space</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Editable Aesthetic Header Collage -->
+  <header class="hero-collage" id="heroCollage">
+    <div class="collage-tile" style="background: linear-gradient(145deg, #E8C7CD 0%, #D4A4AE 55%, #B88690 100%);">
+      <span class="collage-badge" data-collage="collage1"></span>
+    </div>
+    <div class="collage-tile" style="background: linear-gradient(155deg, #D9DEC7 0%, #B4BE95 60%, #8E9864 100%);">
+      <span class="collage-serif" data-collage="collage2"></span>
+    </div>
+    <div class="collage-tile" style="background: linear-gradient(140deg, #EEDAC5 0%, #D7B48E 60%, #B88D63 100%);">
+      <span class="collage-badge" data-collage="collage3"></span>
+    </div>
+    <div class="collage-tile" style="background: linear-gradient(150deg, #DEC9BE 0%, #B89B8D 60%, #8C6F61 100%);">
+      <span class="collage-serif" data-collage="collage4"></span>
+    </div>
+    <div class="collage-tile" style="background: linear-gradient(145deg, #C7A3A8 0%, #9E747B 60%, #755359 100%);">
+      <span class="collage-badge" data-collage="collage5"></span>
+    </div>
+    <div class="collage-tile" style="background: linear-gradient(150deg, #EAE3D9 0%, #CFC3B4 60%, #A99A88 100%);">
+      <span class="collage-serif" data-collage="collage6"></span>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- Brand + Month Switcher + Settings -->
+    <div class="top-bar">
+      <div class="brand-wrap">
+        <h1 class="brand-title" id="appBrandTitle"></h1>
+        <span class="brand-sub" id="activeClientSubtitle"></span>
+      </div>
+      <div class="row-gap">
+        <div class="month-switcher">
+          <button class="month-btn" id="prevMonthBtn">←</button>
+          <span class="month-label" id="monthLabel"></span>
+          <button class="month-btn" id="nextMonthBtn">→</button>
+        </div>
+        <button class="btn btn-soft btn-sm" id="openSettingsBtn"></button>
+      </div>
+    </div>
+
+    <!-- Client Tabs -->
+    <div class="client-tabs" id="clientTabs" role="tablist"></div>
+
+    <!-- Section Navigation Pills + Contextual Quick Action -->
+    <div class="nav-row">
+      <nav class="nav-pills" id="sectionNav"></nav>
+      <div id="headerQuickAction"></div>
+    </div>
+
+    <!-- Active Section Viewport -->
+    <main id="appMain"></main>
+  </div>
+
+  <!-- Reusable Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-box" id="modalBox">
+      <div class="modal-head">
+        <strong id="modalTitle"></strong>
+        <button class="modal-close" id="modalCloseBtn">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Scripts (plain, file:// safe) -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script src="sections/posts.js"></script>
+  <script src="sections/reels.js"></script>
+  <script src="sections/stories.js"></script>
+  <script src="sections/tasks.js"></script>
+  <script src="sections/threads.js"></script>
+  <script src="sections/telegram.js"></script>
+  <script src="sections/payments.js"></script>
+  <script src="sections/visual.js"></script>
+  <script src="sections/analytics.js"></script>
+  <script src="sections/settings.js"></script>
+</body>
+</html>
